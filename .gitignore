@@ -1,0 +1,5 @@
+# Só o programa vai para o GitHub. Backups e dados de clientes, nunca.
+*
+!.gitignore
+!index.html
+!README.md

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Arquivo Tiny</title>
+<style>
+:root{--tinta:#23285f;--texto:#1c1f33;--fraco:#5d6280;--linha:#c9cde0;--fundo:#eef0f7;--papel:#fff;--verde:#cfead6;--amarela:#fbe99a;--rosa:#f8cfdc;--erro:#a51d2d;
+--tit:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--texto);background:var(--fundo);height:100vh;display:grid;grid-template:auto 1fr/230px 1fr;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--papel);border:1px solid var(--tinta);color:var(--tinta);padding:6px 12px;border-radius:3px}
+button:hover{background:#e3e6f5}button.p{background:var(--tinta);color:#fff}button.p:hover{background:#343b86}
+button:disabled{opacity:.45;cursor:default}
+input,select{border:1px solid #8f95b5;border-radius:3px;padding:6px 8px;background:#fff;max-width:100%}
+:focus-visible{outline:3px solid #e0a800;outline-offset:1px}
+[hidden]{display:none!important}
+header{grid-column:1/-1;background:var(--tinta);color:#fff;display:flex;gap:20px;align-items:center;padding:10px 18px}
+header b{font:600 20px var(--tit);width:194px;flex:none}
+#emp{max-width:330px;padding:9px 8px;border:0;color:var(--texto)}#q{flex:1;min-width:0;max-width:760px;font-size:16px;padding:9px 12px;border:0;color:var(--texto)}
+nav{overflow:auto;padding:12px 0;border-right:1px solid var(--linha);background:#e3e6f1}
+nav button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-left:5px solid transparent;background:none;text-align:left;border-radius:0;padding:8px 14px 8px 13px;color:var(--texto)}
+nav button[aria-current]{background:var(--papel);border-left-color:var(--tinta);font-weight:600}
+nav button.zero{color:#7b80a0}nav span+span{font-variant-numeric:tabular-nums}
+nav hr{border:0;border-top:1px solid var(--linha);margin:10px 0}
+main{overflow:auto;padding:16px 20px 40px;min-width:0}
+h1{font:600 24px var(--tit);margin:0 0 10px}h2{font:600 18px var(--tit);margin:24px 0 8px}
+p{max-width:75ch}
+.barra{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin-bottom:10px}
+.barra label{font-size:12px;color:var(--fraco);display:grid;gap:2px}.barra label>*{font-size:14px;color:var(--texto)}.barra select{max-width:230px}
+.vias{display:flex;flex-wrap:wrap;margin-bottom:12px}
+.vias button{border-radius:0;margin-right:-1px;border-color:#8f95b5;color:var(--texto);padding:7px 14px}
+.vias button[aria-pressed=true]{box-shadow:inset 0 -4px var(--tinta);font-weight:600}
+.v-saida{background:var(--verde)!important}.v-entrada{background:var(--amarela)!important}.v-terceiros{background:var(--rosa)!important}
+.resumo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}.resumo .fim{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tab{overflow-x:auto;background:var(--papel);border:1px solid var(--linha)}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-weight:600;font-size:13px;white-space:nowrap;border-bottom:2px solid var(--tinta);padding:0}
+th button{border:0;background:none;padding:8px 10px;font-weight:600;width:100%;text-align:left;color:inherit}
+th.t{padding:8px 10px}
+td{padding:6px 10px;border-bottom:1px solid #e4e6f0;vertical-align:top;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r,th.r button{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.a{cursor:pointer}tbody tr.a:hover{background:#eef1fb}tr.sel{background:#e0e5f8}
+.via{display:inline-block;padding:0 7px;border:1px solid #0002;white-space:nowrap}
+.canc{color:var(--erro);font-weight:600}tr.x td.val{text-decoration:line-through;color:var(--erro)}
+.pag{display:flex;gap:10px;align-items:center;margin-top:10px}
+.fraco{color:var(--fraco)}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(860px,100vw);background:var(--fundo);border-left:1px solid var(--tinta);box-shadow:-12px 0 30px #23285f33;display:flex;flex-direction:column;z-index:5}
+aside .acoes{display:flex;gap:8px;padding:10px 16px;background:#e3e6f1;border-bottom:1px solid var(--linha);flex-wrap:wrap}.acoes .fechar{margin-left:auto}
+#folha:focus{outline:0}#folha{overflow:auto;padding:16px;flex:1}
+.doc{background:#fff;border:1px solid var(--texto);padding:14px;font-size:13px}
+.doc h3{font:600 14px var(--tit);margin:14px 0 4px}
+.quadro{display:grid;grid-template-columns:repeat(12,1fr);border:solid var(--texto);border-width:1px 0 0 1px}
+.c{border:solid var(--texto);border-width:0 1px 1px 0;padding:2px 6px 4px;min-width:0;overflow-wrap:anywhere;grid-column:span 3}
+.c small{display:block;font-size:11px;color:var(--fraco)}
+.s2{grid-column:span 2}.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s9{grid-column:span 9}.s12{grid-column:span 12}
+.doc td,.doc th{white-space:normal;border:1px solid var(--texto);padding:3px 5px;font-size:12px}
+.carimbo{border:3px solid var(--erro);color:var(--erro);font:600 18px var(--tit);padding:6px 12px;margin-bottom:12px}
+.carimbo small{display:block;font:13px "Segoe UI",sans-serif}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:minmax(130px,220px) 1fr;margin:0}dt,dd{margin:0;padding:5px 6px;border-bottom:1px solid #e4e6f0;overflow-wrap:anywhere}dt{color:var(--fraco)}
+.lig{border:0;padding:0;background:none;text-decoration:underline;text-align:left}
+.soltar{border:2px dashed var(--tinta);background:var(--papel);padding:28px;max-width:720px}.soltar.em{background:var(--verde)}
+.soltar div{display:flex;gap:10px;flex-wrap:wrap}
+dialog{border:1px solid var(--tinta);border-radius:3px;padding:20px;max-width:480px}dialog label{display:block;padding:4px 0}
+#and{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--texto);color:#fff;padding:12px 18px;z-index:9;max-width:90vw}
+#and progress{display:block;width:340px;max-width:100%;margin-top:6px}
+.aviso{background:var(--amarela);padding:10px 14px;margin:10px 0;max-width:85ch}
+@media screen and (max-width:800px){body{grid-template:auto auto 1fr/1fr}header b{display:none}nav{display:flex;padding:0;border:0}nav button{width:auto;white-space:nowrap}nav hr{display:none}.c{grid-column:span 6}.s12,.s9,.s8{grid-column:span 12}}
+@media print{body{display:block;height:auto;overflow:visible;background:#fff}header,nav,main,.acoes,#and{display:none!important}aside{position:static;width:auto;border:0;box-shadow:none;display:block}#folha{padding:0;overflow:visible}*{print-color-adjust:exact}}
+</style></head><body>
+<header><b>Arquivo Tiny</b><select id="emp" aria-label="Empresa" hidden></select><input id="q" type="search" aria-label="Pesquisar em todo o arquivo" placeholder="Nº da nota, chave, cliente, CPF/CNPJ, pedido, produto, SKU ou valor" autocomplete="off"></header>
+<nav id="nav"></nav><main id="main"></main>
+<aside id="lado" hidden><div class="acoes" id="acoes"></div><div id="folha" tabindex="-1"></div></aside>
+<dialog id="dlg"></dialog><div id="and" role="status" hidden></div>
+<input type="file" id="fPasta" webkitdirectory multiple hidden><input type="file" id="fZip" accept=".zip" multiple hidden>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=n=>n.toLocaleString('pt-BR'), din=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dbr=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'', dig=s=>String(s||'').replace(/\D/g,'');
+const fdoc=d=>!d?'':d.length==14?d.replace(/(..)(...)(...)(....)(..)/,'$1.$2.$3/$4-$5'):d.length==11?d.replace(/(...)(...)(...)(..)/,'$1.$2.$3-$4'):d;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const semHtml=s=>String(s||'').replace(/<br\s*\/?>|<\/p>|<\/li>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();
+const pausa=()=>new Promise(r=>setTimeout(r));
+const GR={saida:'Saída',entrada:'Entrada própria',terceiros:'Recebida'};
+const FIN={1:'Normal',2:'Complementar',3:'Ajuste',4:'Devolução',5:'Nota de crédito',6:'Nota de débito'};
+const PAG={'01':'Dinheiro','02':'Cheque','03':'Cartão de crédito','04':'Cartão de débito','05':'Crédito loja','10':'Vale alimentação','11':'Vale refeição','12':'Vale presente','13':'Vale combustível','14':'Duplicata','15':'Boleto','16':'Depósito','17':'PIX','18':'Transferência','19':'Fidelidade','20':'PIX','90':'Sem pagamento','99':'Outros'};
+const FRETE={0:'Por conta do emitente',1:'Por conta do destinatário',2:'Por conta de terceiros',3:'Próprio, emitente',4:'Próprio, destinatário',9:'Sem frete'};
+const NOMES={pedidos_venda:'Pedidos de venda',contas_receber:'Contas a receber',contas_pagar:'Contas a pagar',caixa_bancos:'Caixa e bancos',produtos:'Produtos',contatos:'Contatos',pedidos_compra:'Pedidos de compra',propostas:'Propostas'};
+const COLS={pedidos_venda:['Número do pedido','Data','Nome do contato','CPF/CNPJ','Código (SKU)','Descrição','Quantidade','Valor unitário','Situação','Número da ordem de compra'],contas_receber:['Cliente','Data Emissão','Data Vencimento','Data Liquidação','Valor documento','Saldo','Situação','Número documento','Histórico','Forma de recebimento'],contas_pagar:['Fornecedor','Data Emissão','Data Vencimento','Data Liquidação','Valor documento','Saldo','Situação','Número documento','Categoria','Histórico'],caixa_bancos:['Data','Tipo','Valor','Contato','CNPJ','Histórico','Categoria','Conta'],produtos:['Código (SKU)','Descrição','Marca','Preço','Preço de custo','Estoque','GTIN/EAN','Situação','Fornecedor'],contatos:['Nome','CNPJ / CPF','Cidade','Estado','Fone','Celular','E-mail','Situação','Tipos de Contatos']};
+const nomeT=t=>NOMES[t]||(t.charAt(0).toUpperCase()+t.slice(1).replace(/_/g,' '));
+
+/* ---------- banco local ---------- */
+const dbs=new Map;let reg0,EMP={},emp='',TB=[];
+const abrirDB=nome=>new Promise((ok,no)=>{const r=indexedDB.open(nome,1);r.onupgradeneeded=()=>['backups','dados','xml'].forEach(s=>r.result.createObjectStore(s));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(db,st,modo,f)=>new Promise((ok,no)=>{const t=db.transaction(st,modo);let r=f(t);t.oncomplete=()=>ok(r&&'result'in r?r.result:r);t.onerror=t.onabort=()=>no(t.error||Error('Falha ao gravar no navegador'))});
+const pega=(d,s,k)=>tx(d,s,'readonly',t=>t.objectStore(s).get(k)), grava=(d,s,k,v)=>tx(d,s,'readwrite',t=>t.objectStore(s).put(v,k));
+const faixa=b=>IDBKeyRange.bound(b+'|',b+'|\uffff');
+const apagaB=(d,b)=>tx(d,['backups','dados','xml'],'readwrite',t=>{t.objectStore('backups').delete(b);t.objectStore('dados').delete(faixa(b));t.objectStore('xml').delete(faixa(b))});
+const lerTudo=(d,s,fx)=>new Promise((ok,no)=>{const o=[],c=d.transaction(s).objectStore(s).openCursor(fx);c.onsuccess=()=>{const x=c.result;if(x){o.push([x.key,x.value]);x.continue()}else ok(o)};c.onerror=()=>no(c.error)});
+// cada CNPJ tem o seu próprio banco; reg0 guarda só a lista de empresas
+const bancoDe=async c=>{if(!dbs.has(c)){const d=await abrirDB('arquivo-tiny-'+c);dbs.set(c,d)}if(!EMP[c]){EMP[c]={nome:'',uf:''};await grava(reg0,'backups',c,EMP[c])}return dbs.get(c)};
+async function abreEmpresas(){reg0=await abrirDB('arquivo-tiny-empresas');EMP=Object.fromEntries(await lerTudo(reg0,'backups'));for(const c in EMP)await bancoDe(c);await migra();await listaB();
+  let u='';try{u=localStorage.getItem('arquivo-tiny-emp')||''}catch{}emp=EMP[u]||u=='*'&&Object.keys(EMP).length>1?u:Object.keys(EMP)[0]||''}
+async function listaB(){TB=[];for(const[c,d]of dbs)for(const[id,v]of await lerTudo(d,'backups'))TB.push({id,emp:c,...v})}
+async function migra(){ // versão antiga guardava tudo em um banco só
+  if(!indexedDB.databases||!(await indexedDB.databases()).some(d=>d.name=='arquivo-tiny'))return;
+  const v=await abrirDB('arquivo-tiny');
+  for(const[id,b]of await lerTudo(v,'backups')){anda('Separando por CNPJ: '+b.nome);const l=await lerTudo(v,'dados',faixa(id)),q={};for(const[,x]of l)for(const n of x.idx||[])if(!n.ev)q[n.e[0]]=(q[n.e[0]]||0)+1;
+    const c=Object.entries(q).sort((a,b)=>b[1]-a[1])[0]?.[0]||'SEMCNPJ',d=await bancoDe(c);
+    for(const[k,x]of l)await grava(d,'dados',k,x);for(const k of await tx(v,'xml','readonly',t=>t.objectStore('xml').getAllKeys(faixa(id))))await grava(d,'xml',k,await pega(v,'xml',k));await grava(d,'backups',id,b)}
+  v.close();indexedDB.deleteDatabase('arquivo-tiny')}
+const nomeE=c=>c=='SEMCNPJ'?'Sem CNPJ identificado':fdoc(c)+(EMP[c]?.uf?' '+EMP[c].uf:'')+(EMP[c]?.nome?' '+EMP[c].nome:'');
+const passa=async(dados,S,f)=>new Uint8Array(await new Response(new Blob([dados]).stream().pipeThrough(new S(f))).arrayBuffer());
+
+/* ---------- ZIP ---------- */
+async function lerZip(f){
+  const buf=async(a,b)=>new DataView(await f.slice(a,b).arrayBuffer());
+  const ini=Math.max(0,f.size-65557), v=await buf(ini,f.size);let p=v.byteLength-22;
+  while(p>=0&&v.getUint32(p,true)!=0x06054b50)p--;
+  if(p<0)throw Error('não é um ZIP válido ou está incompleto');
+  let n=v.getUint16(p+10,true),tam=v.getUint32(p+12,true),off=v.getUint32(p+16,true);
+  if((n==0xffff||off==0xffffffff||tam==0xffffffff)&&p>=20&&v.getUint32(p-20,true)==0x07064b50){const z=await buf(Number(v.getBigUint64(p-12,true)),Number(v.getBigUint64(p-12,true))+56);n=Number(z.getBigUint64(32,true));tam=Number(z.getBigUint64(40,true));off=Number(z.getBigUint64(48,true))}
+  const c=await buf(off,off+tam),out=[];let i=0;
+  for(let e=0;e<n;e++){
+    if(c.getUint32(i,true)!=0x02014b50)throw Error('índice do ZIP danificado');
+    const fl=c.getUint16(i+8,true),met=c.getUint16(i+10,true),nl=c.getUint16(i+28,true),xl=c.getUint16(i+30,true),cl=c.getUint16(i+32,true);
+    let cs=c.getUint32(i+20,true),us=c.getUint32(i+24,true),lo=c.getUint32(i+42,true);
+    const nb=new Uint8Array(c.buffer,i+46,nl);let nome;try{nome=new TextDecoder('utf-8',{fatal:true}).decode(nb)}catch{nome=new TextDecoder('windows-1252').decode(nb)}
+    for(let x=i+46+nl,fim=x+xl;x+4<=fim;){const id=c.getUint16(x,true),l=c.getUint16(x+2,true);if(id==1){let y=x+4;if(us==0xffffffff){us=Number(c.getBigUint64(y,true));y+=8}if(cs==0xffffffff){cs=Number(c.getBigUint64(y,true));y+=8}if(lo==0xffffffff)lo=Number(c.getBigUint64(y,true))}x+=4+l}
+    if(!nome.endsWith('/'))out.push({nome,size:us,async bytes(){
+      if(fl&1)throw Error('arquivo com senha');
+      const h=await buf(lo,lo+30),d=lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=await f.slice(d,d+cs).arrayBuffer();
+      if(met==0)return new Uint8Array(raw);if(met==8)return passa(raw,DecompressionStream,'deflate-raw');throw Error('compactação não suportada')}});
+    i+=46+nl+xl+cl}
+  return out}
+const CRC=new Uint32Array(256).map((_,i)=>{for(let k=0;k<8;k++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i});
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+class Zip{constructor(){this.p=[];this.c=[];this.o=0;this.n=0}
+  async add(nome,txt){const u=typeof txt=='string'?new TextEncoder().encode(txt):txt,z=await passa(u,CompressionStream,'deflate-raw'),nb=new TextEncoder().encode(nome),k=crc(u);
+    const cab=(cen)=>{const h=new DataView(new ArrayBuffer(cen?46:30));let i=0;const w=(x,s)=>{s==4?h.setUint32(i,x,true):h.setUint16(i,x,true);i+=s};w(cen?0x02014b50:0x04034b50,4);if(cen)w(20,2);w(20,2);w(0x800,2);w(8,2);w(0,2);w(0x5921,2);w(k,4);w(z.length,4);w(u.length,4);w(nb.length,2);w(0,2);if(cen){w(0,2);w(0,2);w(0,2);w(0,4);w(this.o,4)}return h.buffer};
+    this.c.push(cab(1),nb);this.p.push(cab(0),nb,z);this.o+=30+nb.length+z.length;this.n++}
+  blob(tipo='application/zip'){const cd=new Blob(this.c),h=new DataView(new ArrayBuffer(22));h.setUint32(0,0x06054b50,true);h.setUint16(8,this.n,true);h.setUint16(10,this.n,true);h.setUint32(12,cd.size,true);h.setUint32(16,this.o,true);return new Blob([...this.p,cd,h.buffer],{type:tipo})}}
+function baixa(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+/* ---------- leitura ---------- */
+const texto=u=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{return new TextDecoder('windows-1252').decode(u)}};
+function csv(t){
+  const l1=t.slice(0,(t.indexOf('\n')+1||t.length+1)-1),d=[',',';','\t'].map(c=>[l1.split(c).length,c]).sort((a,b)=>b[0]-a[0])[0][1];
+  const R=[];let r=[],i=0,n=t.length;
+  while(i<n){let v;
+    if(t[i]=='"'){v='';i++;for(;;){const j=t.indexOf('"',i);if(j<0){v+=t.slice(i);i=n;break}v+=t.slice(i,j);if(t[j+1]=='"'){v+='"';i=j+2}else{i=j+1;break}}
+      while(i<n&&t[i]!=d&&t[i]!='\n')v+=t[i]=='\r'?'':t[i],i++}
+    else{let j=i;while(j<n&&t[j]!=d&&t[j]!='\n')j++;v=t.slice(i,j).replace(/\r$/,'');i=j}
+    r.push(v);
+    if(i>=n)break;
+    if(t[i]=='\n'){R.push(r);r=[]}else if(i==n-1)r.push('');
+    i++}
+  if(r.length)R.push(r);
+  return R.filter(x=>x.length>1||x[0]!=='')}
+const fi=(e,p)=>{for(const n of p.split('/')){if(!e)return null;let a=null;for(const c of e.children)if(c.localName==n){a=c;break}e=a}return e};
+const tv=(e,p)=>fi(e,p)?.textContent.trim()||'', fs=(e,n)=>e?[...e.children].filter(c=>c.localName==n):[];
+const docDe=e=>tv(e,'CNPJ')||tv(e,'CPF')||tv(e,'idEstrangeiro');
+function abreXml(s){const d=new DOMParser().parseFromString(s.replace(/<Signature[\s\S]*?<\/Signature>/g,''),'text/xml');return d.getElementsByTagName('parsererror').length?null:d.documentElement}
+function indexa(s){
+  const r=abreXml(s);if(!r)return null;
+  const nf=r.localName=='NFe'?r:fi(r,'NFe'),i=fi(nf,'infNFe');
+  if(i){const id=fi(i,'ide'),em=fi(i,'emit'),de=fi(i,'dest'),its=fs(i,'det').map(d=>fi(d,'prod')),inf=tv(i,'infAdic/infCpl');
+    const ped=new Set([tv(i,'compra/xPed'),...its.map(p=>tv(p,'xPed'))]);for(const m of inf.matchAll(/pedido da compra:\s*([\w-]{4,})/gi))ped.add(m[1]);ped.delete('');
+    return{k:(i.getAttribute('Id')||'').replace(/^NFe/,''),n:tv(id,'nNF'),s:tv(id,'serie'),tp:tv(id,'tpNF'),fin:tv(id,'finNFe'),d:(tv(id,'dhEmi')||tv(id,'dEmi')).slice(0,10),nat:tv(id,'natOp'),
+      e:[docDe(em),tv(em,'xNome'),tv(em,'enderEmit/UF')],t:[docDe(de),tv(de,'xNome'),tv(de,'enderDest/UF'),tv(de,'enderDest/xMun')],v:Math.round(parseFloat(tv(i,'total/ICMSTot/vNF')||0)*100),
+      ped:[...ped],it:its.map(p=>[tv(p,'cProd'),tv(p,'xProd'),tv(p,'cEAN')]),st:tv(r,'protNFe/infProt/cStat')}}
+  if(r.localName=='procEventoNFe'){const v=fi(r,'evento/infEvento');return v&&{ev:1,k:tv(v,'chNFe'),tp:tv(v,'tpEvento'),d:tv(v,'dhEvento').slice(0,10),desc:tv(v,'detEvento/descEvento'),txt:tv(v,'detEvento/xJust')||tv(v,'detEvento/xCorrecao'),ok:['135','136','155'].includes(tv(r,'retEvento/infEvento/cStat'))}}
+  return null}
+function anda(t,f){const a=$('#and');a.hidden=!t;if(t)a.innerHTML=esc(t)+(f!=null?`<progress max="1" value="${f}"></progress>`:'')}
+
+let B=[],N=[],porK=new Map,T={},faltas=[],ocupado=false;
+const chaveArq=n=>n.match(/(?:^|\D)(\d{6}[0-9A-Z]{12}\d{2}(?:55|65)\d{22})(?!\d)/)?.[1];
+async function achaCnpj(arqs,base){const q={};let l=arqs.filter(a=>/\.xml$/i.test(a.nome)).map(a=>chaveArq(base(a))).filter(Boolean);
+  if(!l.length)for(const a of arqs.filter(a=>/\.xml$/i.test(a.nome)).slice(0,300)){try{const r=indexa(texto(await a.bytes()));if(r)l.push(r.k)}catch{}}
+  for(const k of l){const c=k.slice(6,20);q[c]=(q[c]||0)+1}return Object.entries(q).sort((a,b)=>b[1]-a[1])[0]?.[0]}
+async function importaGrupo(nome,arqs,dest){
+  const base=a=>a.nome.split(/[\\/]/).pop();
+  const ass=crc(new TextEncoder().encode(arqs.map(a=>base(a)+a.size).sort().join('|')))+'-'+arqs.length;
+  if(!arqs.some(a=>/\.(xml|csv)$/i.test(a.nome)))return{nome,msg:'nenhuma nota ou planilha encontrada'};
+  const cn=dest||await achaCnpj(arqs,base);if(!cn)return{nome,msg:'não tem notas para identificar o CNPJ. Escolha a empresa no campo “Guardar em” e carregue de novo'};
+  const ja=TB.find(b=>b.ass==ass);if(ja)return{nome,emp:ja.emp,msg:`já estava carregado em ${nomeE(ja.emp)} como “${ja.nome}”`+(ja.emp!=cn?'. Para trocar de empresa, remova e carregue de novo':'')};
+  const db=await bancoDe(cn),B=TB.filter(b=>b.emp==cn);let ficha=null;
+  let nm=nome,c=2,c2;while(B.some(b=>b.nome==nm))nm=`${nome} (${c++})`;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),pro=[],reg={nome:nm,ass,em:new Date().toISOString(),notas:0,ev:0,plan:[],ruins:[]};
+  const xml=arqs.filter(a=>/\.xml$/i.test(a.nome)),cs=arqs.filter(a=>/\.csv$/i.test(a.nome)),out=arqs.filter(a=>!/\.(xml|csv|html?|ini|db|DS_Store)$/i.test(a.nome));
+  out.forEach(a=>reg.ruins.push([a.nome,'formato que este leitor não abre']));
+  try{
+    for(const a of cs){let R;try{R=csv(texto(await a.bytes()))}catch(e){reg.ruins.push([a.nome,e.message]);continue}
+      if(!R.length){reg.ruins.push([a.nome,'planilha vazia']);continue}
+      const tipo=base(a).replace(/\.csv$/i,'').replace(/_\d+-\d+$/,''),cols=R.shift();
+      const tortas=R.filter(r=>r.length!=cols.length).length;if(tortas)reg.ruins.push([a.nome,`${tortas} linha(s) com número de colunas diferente do cabeçalho; foram carregadas mesmo assim`]);
+      await grava(db,'dados',`${id}|p|${base(a)}`,{b:id,tipo,arq:base(a),cols,rows:R});reg.plan.push([tipo,R.length])}
+    const vistas=new Set,ds=[];
+    for(let i=0;i<xml.length;i+=100){
+      anda(`${nm}: lendo ${num(Math.min(i+100,xml.length))} de ${num(xml.length)} XMLs`,i/xml.length);
+      const lote=xml.slice(i,i+100),tx_=await Promise.all(lote.map(a=>a.bytes().then(texto).catch(e=>({erro:e.message})))),bons=[],idx=[],key=`${id}|${String(i).padStart(8,'0')}`;
+      tx_.forEach((s,j)=>{if(s.erro){reg.ruins.push([lote[j].nome,s.erro]);return}
+        const r=indexa(s);if(!r){reg.ruins.push([lote[j].nome,'XML que não é NF-e nem evento de NF-e, ou está danificado']);return}
+        r.x=[key,bons.length];r.f=base(lote[j]);bons.push(s);idx.push(r);if(r.ev)reg.ev++;else if(!vistas.has(r.k)){vistas.add(r.k);ds.push(r.d);reg.notas++;if(r.e[0]==cn)ficha??=r.e}});
+      if(bons.length){await grava(db,'xml',key,(await passa(JSON.stringify(bons),CompressionStream,'gzip')).buffer);await grava(db,'dados',`${id}|n|${String(i).padStart(8,'0')}`,{b:id,idx})}}
+    if(!reg.notas&&!reg.ev&&!reg.plan.length){await apagaB(db,id);return{nome,emp:cn,msg:'nenhuma nota ou planilha encontrada'}}
+    if(/^[0-9a-f-]{24,}$/i.test(nome)&&ds.length){ds.sort();const c=Math.floor(ds.length*.005),ma=d=>d.slice(5,7)+'-'+d.slice(0,4);const base=`Notas ${ma(ds[c])} a ${ma(ds[ds.length-1-c])}`;nm=base;c2=2;while(B.some(b=>b.nome==nm))nm=`${base} (${c2++})`;reg.nome=nm}
+    ds.sort();{const c=Math.floor(ds.length*.005);reg.de=ds[c]||'';reg.ate=ds[ds.length-1-c]||''}
+    await grava(db,'backups',id,reg);TB.push({id,emp:cn,...reg});if(ficha&&!EMP[cn].nome){EMP[cn]={nome:ficha[1],uf:ficha[2]};await grava(reg0,'backups',cn,EMP[cn])}
+    return{nome:nm,ok:1,emp:cn,msg:`${nomeE(cn)}, ${num(reg.notas)} notas, ${num(reg.ev)} eventos e ${reg.plan.length} planilhas`,ruins:reg.ruins.length}
+  }catch(e){await apagaB(db,id).catch(()=>{});return{nome,emp:cn,msg:'não foi carregado: '+(e.name=='QuotaExceededError'?'falta espaço em disco para o navegador':e.message)}}}
+let ultimo=null;
+async function limpaVazias(){for(const c of Object.keys(EMP))if(!TB.some(b=>b.emp==c)){dbs.get(c).close();dbs.delete(c);delete EMP[c];indexedDB.deleteDatabase('arquivo-tiny-'+c);await tx(reg0,'backups','readwrite',t=>t.objectStore('backups').delete(c))}
+  if(emp!='*'&&!EMP[emp]||emp=='*'&&Object.keys(EMP).length<2)emp=Object.keys(EMP)[0]||''}
+function trocaE(c){emp=c;try{localStorage.setItem('arquivo-tiny-emp',c)}catch{}F={};ord={};marc.clear();cacheX=[];fecha()}
+let destino='';
+async function importa(lista){ // lista: [{file,path}]
+  if(ocupado||!lista.length)return;let dest=destino;if(dest=='outro'){dest=$('#outro').value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(!/^[0-9A-Z]{12}\d\d$/.test(dest)){alert('Digite o CNPJ completo, com 14 posições.');return}}ocupado=true;ultimo=null;const g=new Map,res=[];
+  try{navigator.storage?.persist?.()}catch{}
+  try{anda('Abrindo os arquivos');
+  for(const{file,path}of lista){
+    if(/\.zip$/i.test(path)){const nome=file.name.replace(/\.zip$/i,'');try{anda('Abrindo '+file.name);const z=await lerZip(file);res.push(await importaGrupo(nome,z,dest))}catch(e){res.push({nome,msg:'não foi carregado: '+e.message})}}
+    else{const p=path.split('/').slice(0,-1);while(p.length>1&&/^(nfes?|nf-?e|xmls?|notas?)$/i.test(p.at(-1)))p.pop();const k=p.join(' / ')||'Arquivos avulsos';if(!g.has(k))g.set(k,[]);g.get(k).push({nome:path,size:file.size,bytes:async()=>new Uint8Array(await file.arrayBuffer())})}}
+  for(const[k,a]of g)if(a.some(x=>/\.(xml|csv)$/i.test(x.nome)))res.push(await importaGrupo(k.split(' / ').pop(),a,dest));
+  if(!res.length)res.push({nome:'Seleção',msg:'nenhum ZIP, XML ou CSV encontrado'});
+  const es=[...new Set(res.map(r=>r.emp).filter(Boolean))];if(es.length)trocaE(es.length>1?'*':es[0]);destino='';await limpaVazias();await carrega()}catch(e){res.push({nome:'Importação',msg:'parou: '+e.message})}
+  finally{ocupado=false;anda();ultimo=res;aba='backups';pinta()}}
+
+/* ---------- montagem em memória ---------- */
+async function carrega(){
+  anda('Montando o arquivo');
+  const ativos=emp=='*'?Object.keys(EMP):emp?[emp]:[];B=TB.filter(b=>ativos.includes(b.emp));const val=new Set(B.map(b=>b.id));
+  N=[];porK=new Map;T={};const evs=[],datas={};
+  for(const c of ativos){const sobra=new Set;for(const[k,v]of await lerTudo(dbs.get(c),'dados')){
+    if(!val.has(v.b)){sobra.add(v.b);continue}
+    if(v.idx)for(const r of v.idx){if(r.ev){evs.push(r);continue}(datas[v.b]??=[]).push(r.d);const j=porK.get(r.k);if(j){if(!j.b.includes(v.b))j.b.push(v.b);continue}r.b=[v.b];r.ev=[];N.push(r);porK.set(r.k,r)}
+    else{const t=T[v.tipo]??={cols:[],raw:[]};const m=v.cols.map(c=>{let i=t.cols.indexOf(c);if(i<0)i=t.cols.push(c)-1;return i}),igual=m.every((x,i)=>x==i);
+      for(const r of v.rows){let c=r;if(!igual){c=[];m.forEach((x,i)=>c[x]=r[i])}t.raw.push({c,b:v.b})}}}
+  for(const s of sobra)await apagaB(dbs.get(c),s)}
+  for(const b of B){const d=(datas[b.id]||[]).filter(Boolean).sort(),c=Math.floor(d.length*.005);b.de=d[c]||'';b.ate=d[d.length-1-c]||''}
+  B.sort((a,b)=>a.de<b.de?-1:a.de>b.de?1:0);const ordem=Object.fromEntries(B.map((b,i)=>[b.id,i]));
+  const vis=new Set;for(const e of evs){const n=porK.get(e.k),c=e.k+e.tp+e.d+e.txt;if(n&&!vis.has(c)){vis.add(c);n.ev.push(e)}}
+  for(const c of ativos)if(!EMP[c].nome){const n=N.find(n=>n.e[0]==c);if(n){EMP[c]={nome:n.e[1],uf:n.e[2]};await grava(reg0,'backups',c,EMP[c])}}
+  const seq={};
+  for(const n of N){n.g=!ativos.includes(n.e[0])?'terceiros':n.tp=='1'?'saida':'entrada';
+    n.sit=n.ev.some(e=>e.ok&&/^11011[12]$/.test(e.tp))||n.st=='101'?'Cancelada':n.st=='100'||n.st=='150'?'Autorizada':/^(110|30\d)$/.test(n.st)?'Denegada':'Sem protocolo';
+    if(n.g!='terceiros')((seq[n.e[0]+'|'+n.s]??=[])).push(+n.n)}
+  faltas=Object.entries(seq).map(([k,v])=>{v.sort((a,b)=>a-b);const f=[];for(let i=1;i<v.length;i++)if(v[i]-v[i-1]>1)f.push([v[i-1]+1,v[i]-1]);const[c,s]=k.split('|');return{c,s,q:v.length,de:v[0],ate:v.at(-1),f,tot:f.reduce((a,x)=>a+x[1]-x[0]+1,0)}}).sort((a,b)=>b.q-a.q);
+  // junta linhas repetidas entre backups
+  for(const[tipo,t]of Object.entries(T)){t.raw.sort((a,b)=>ordem[a.b]-ordem[b.b]);t.rep=0;const id=t.cols.indexOf('ID');
+    if((tipo=='produtos'||tipo=='contatos')&&id>=0){const m=new Map;for(const r of t.raw){const a=m.get(r.c[id]);if(a){r.ant=[...(a.ant||[]),a];t.rep++}m.set(r.c[id],r)}t.todos=[...m.values()]}
+    else if(B.length<2)t.todos=t.raw;
+    else{const visto=new Map,conta=new Map;let ba=null;t.todos=[];
+      for(const r of t.raw){if(r.b!=ba){ba=r.b;for(const[k,q]of conta)visto.set(k,Math.max(q,visto.get(k)||0));conta.clear()}
+        const k=r.c.join('\x1f'),q=(conta.get(k)||0)+1;conta.set(k,q);if(q<=(visto.get(k)||0))t.rep++;else t.todos.push(r)}}
+    t.dt=t.cols.findIndex(c=>/^data/i.test(c));if(tipo=='contatos'||tipo=='produtos')t.dt=-1;t.sit=t.cols.indexOf('Situação')}
+  anda()}
+
+/* ---------- pesquisa ---------- */
+function palha(cs){let o=' ';for(let c of cs){if(!c)continue;c=String(c);if(/^https?:/.test(c))continue;
+  if(c.length>300){o+=norm(semHtml(c))+' ';continue}
+  const x=norm(c);o+=x+' ';if(/[^a-z0-9]|^0/.test(x)){for(const p of x.split(/[^a-z0-9]+/))if(p)o+=(/^0+\d+$/.test(p)?p.replace(/^0+/,'')+' ':'')+p+' ';
+    if(/^[\d.,\-\/() ]+$/.test(x)){if(/,\d+$/.test(x))o+=x.replace(/\./g,'')+' ';else{const d=dig(x);if(d.length>7)o+=d+' '}}}}
+  return o}
+const hN=n=>n.h??=palha([n.k,n.n,...n.e,...n.t,fdoc(n.t[0]),fdoc(n.e[0]),dbr(n.d),din(n.v/100),n.nat,...n.ped,...n.it.flat()]), hR=r=>r.h??=palha(r.c);
+let q='',termos=[],folga=false;
+function prepara(){let s=norm(q).trim();if(/^[\d\s.\-\/]+$/.test(s)&&dig(s).length==44)s=dig(s);termos=s.split(/\s+/).filter(Boolean)}
+const casa=h=>termos.every(t=>/^\d{1,9}$/.test(t)&&!folga?h.includes(' '+t+' '):h.includes(t)||(/^[\d.\-\/]{8,}$/.test(t)&&!/^\d\d\/\d\d\/\d{4}$/.test(t)&&h.includes(dig(t))));
+const conta={};
+function pesquisa(){prepara();const vai=()=>{let s=conta.notas=N.reduce((a,n)=>a+casa(hN(n)),0);for(const k in T)s+=conta[k]=T[k].todos.reduce((a,r)=>a+casa(hR(r)),0);return s};
+  folga=false;if(!termos.length){conta.notas=N.length;for(const k in T)conta[k]=T[k].todos.length}else if(!vai()&&termos.some(t=>/^\d{1,9}$/.test(t))){folga=true;vai()}}
+
+/* ---------- telas ---------- */
+let aba='notas',F={},ord={},pg=0,marc=new Set,verTudo=false,atual=[];
+const f=()=>F[aba]??={};
+function pinta(){pesquisa();menu();pg=0;tela()}
+function menu(){
+  const it=(k,n,c)=>`<button data-aba="${esc(k)}" ${aba==k?'aria-current="page"':''} class="${c===0?'zero':''}"><span>${esc(n)}</span>${c==null?'':`<span>${num(c)}</span>`}</button>`;
+  const ks=Object.keys(T).sort((a,b)=>{const o=Object.keys(NOMES),x=o.indexOf(a),y=o.indexOf(b);return(x<0?99:x)-(y<0?99:y)});
+  const es=Object.keys(EMP);$('#emp').hidden=!es.length;$('#emp').innerHTML=es.map(c=>`<option value="${esc(c)}" ${c==emp?'selected':''}>${esc(nomeE(c))}</option>`).join('')+(es.length>1?`<option value="*" ${emp=='*'?'selected':''}>Todas as empresas</option>`:'');
+  $('#nav').innerHTML=(B.length?it('notas','Notas fiscais',conta.notas)+ks.map(k=>it(k,nomeT(k),conta[k])).join('')+'<hr>':'')+it('backups','Backups',TB.length)+(N.length?it('conf','Conferência'):'')}
+const bot='<div><button class="p" data-imp="fPasta">Escolher pasta dos backups</button><button class="p" data-imp="fZip">Escolher arquivos ZIP</button></div>';
+const opc=(vals,at,todos)=>`<option value="">${todos}</option>`+vals.map(v=>{const[a,b]=Array.isArray(v)?v:[v,v];return`<option value="${esc(a)}" ${a==at?'selected':''}>${esc(b)}</option>`}).join('');
+const nomeB=id=>TB.find(b=>b.id==id)?.nome||'';
+const sel=(k,rot,vals,todos='Todos')=>`<label>${rot}<select data-f="${k}">${opc(vals,f()[k],todos)}</select></label>`;
+const datas=()=>`<label>De<input type="date" data-f="de" value="${esc(f().de)}"></label><label>Até<input type="date" data-f="ate" value="${esc(f().ate)}"></label>`;
+const uni=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const iso=s=>/^\d\d\/\d\d\/\d{4}/.test(s||'')?s.slice(6,10)+'-'+s.slice(3,5)+'-'+s.slice(0,2):'';
+const nBR=s=>/^-?[\d.]+(,\d+)?$/.test(s||'')&&/^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s)?+s.replace(/\./g,'').replace(',','.'):null;
+function tela(){
+  const m=$('#main');
+  if(!B.length&&aba!='backups')aba='backups';
+  if(aba=='backups')return m.innerHTML=telaB();
+  if(aba=='conf')return m.innerHTML=telaC();
+  if(aba=='notas'){
+    const x=f(),bate=n=>(!termos.length||casa(hN(n)))&&(!x.de||n.d>=x.de)&&(!x.ate||n.d<=x.ate)&&(!x.sit||n.sit==x.sit)&&(!x.em||n.e[0]==x.em)&&(!x.uf||n.t[2]==x.uf)&&(!x.nat||n.nat==x.nat)&&(!x.fin||n.fin==x.fin)&&(!x.b||n.b.includes(x.b));
+    const semG=N.filter(bate),cg={};semG.forEach(n=>cg[n.g]=(cg[n.g]||0)+1);atual=x.g?semG.filter(n=>n.g==x.g):semG;
+    const o=ord.notas||['d',-1],val={d:n=>n.d,n:n=>+n.n,s:n=>+n.s,e:n=>n.e[1].toLowerCase(),t:n=>n.t[1].toLowerCase(),nat:n=>n.nat.toLowerCase(),v:n=>n.v,sit:n=>n.sit,g:n=>n.g}[o[0]];
+    atual.sort((a,b)=>{const p=val(a),s=val(b);return(p<s?-1:p>s?1:a.n-b.n)*o[1]});
+    if(termos.length==1&&/^\d{1,9}$/.test(termos[0])&&!ord.notas)atual.sort((a,b)=>(b.n==termos[0])-(a.n==termos[0]));
+    const ok=atual.filter(n=>n.sit=='Autorizada'),ca=atual.filter(n=>n.sit=='Cancelada').length,nm=atual.filter(n=>marc.has(n.k)).length;
+    const ems=[...new Map(N.map(n=>[n.e[0],n.e])).values()].map(e=>[e[0],`${fdoc(e[0])} ${e[2]} ${e[1]}`]).sort((a,b)=>N.length?a[1].localeCompare(b[1]):0);
+    const th=(k,n,r)=>`<th class="${r||''}" ${o[0]==k?`aria-sort="${o[1]>0?'ascending':'descending'}"`:''}><button data-ord="${k}">${n}${o[0]==k?(o[1]>0?' ▲':' ▼'):''}</button></th>`;
+    m.innerHTML=`<h1>Notas fiscais</h1><div class="vias">${[['','Todas',semG.length],...Object.entries(GR).map(([k,v])=>[k,v,cg[k]||0])].map(([k,v,c])=>`<button class="${k?'v-'+k:''}" data-g="${k}" aria-pressed="${(x.g||'')==k}">${v} ${num(c)}</button>`).join('')}</div>
+    <div class="barra">${datas()}${sel('sit','Situação',uni(N.map(n=>n.sit)),'Todas')}${sel('fin','Finalidade',uni(N.map(n=>n.fin)).map(v=>[v,FIN[v]||v]),'Todas')}${sel('em','Emitente',ems)}${sel('nat','Natureza da operação',uni(N.map(n=>n.nat)),'Todas')}${sel('uf','UF do destinatário',uni(N.map(n=>n.t[2])),'Todas')}${B.length>1?sel('b','Backup',B.map(b=>[b.id,b.nome])):''}<button data-limpa>Limpar filtros</button></div>
+    <div class="resumo"><span><b>${num(atual.length)}</b> notas, sendo ${num(ok.length)} autorizadas que somam <b>R$ ${din(ok.reduce((a,n)=>a+n.v,0)/100)}</b>${ca?` e <span class="canc">${num(ca)} canceladas</span>`:''}</span><span class="fim"><button data-xls ${atual.length?'':'disabled'}>Exportar para Excel</button><button class="p" data-sep ${atual.length?'':'disabled'}>Separar XMLs${nm?` (${num(nm)} marcadas)`:''}</button></span></div>
+    ${atual.length?`<div class="tab"><table><thead><tr><th class="t"><input type="checkbox" data-mt aria-label="Marcar todas as notas filtradas" ${nm&&nm==atual.length?'checked':''}></th>${th('n','Número')}${th('s','Série')}${th('d','Emissão')}${th('g','Tipo')}${th('t','Destinatário')}${th('v','Valor (R$)','r')}${th('sit','Situação')}${th('e','Emitente')}${th('nat','Natureza')}</tr></thead><tbody>${atual.slice(pg*100,pg*100+100).map(n=>`<tr class="a ${n.sit=='Cancelada'?'x':''}" data-k="${esc(n.k)}"><td><input type="checkbox" data-m="${esc(n.k)}" aria-label="Marcar nota ${esc(n.n)}" ${marc.has(n.k)?'checked':''}></td><td><button class="lig">${esc(n.n)}</button></td><td>${esc(n.s)}</td><td>${dbr(n.d)}</td><td><span class="via v-${n.g}">${GR[n.g]}</span></td><td title="${esc(n.t[1])}">${esc(n.t[1])}</td><td class="r val">${din(n.v/100)}</td><td class="${n.sit=='Cancelada'?'canc':''}">${n.sit}${n.ev.some(e=>e.tp=='110110')?', com carta de correção':''}</td><td title="${esc(n.e[1])}">${esc(n.g=='terceiros'?n.e[1]:'CNPJ final '+n.e[0].slice(8)+' '+n.e[2])}</td><td title="${esc(n.nat)}">${esc(n.nat)}</td></tr>`).join('')}</tbody></table></div>${pags()}`:vazio()}`;
+    return}
+  const t=T[aba],x=f();if(!t){aba='notas';return tela()}
+  const src=x.b?t.raw.filter(r=>r.b==x.b):t.todos;
+  atual=src.filter(r=>(!termos.length||casa(hR(r)))&&(!x.sit||r.c[t.sit]==x.sit)&&(!(x.de||x.ate)||(d=>d&&(!x.de||d>=x.de)&&(!x.ate||d<=x.ate))(iso(r.c[t.dt]))));
+  const o=ord[aba];if(o){const c=o[0],v=r=>{const s=r.c[c]||'';return iso(s)||(nBR(s)??s.toLowerCase())};atual.sort((a,b)=>{const p=v(a),s=v(b);if(typeof p!=typeof s)return typeof p=='number'?-o[1]:o[1];return(p<s?-1:p>s?1:0)*o[1]})}
+  const pre=(COLS[aba]||t.cols.slice(0,9)).map(c=>t.cols.indexOf(c)).filter(i=>i>=0),cols=verTudo||!pre.length?t.cols.map((_,i)=>i):pre;
+  const nums=new Set(cols.filter(c=>/valor|preço|saldo|quantidade|estoque|recebido$|^pago$|taxas/i.test(t.cols[c])));
+  m.innerHTML=`<h1>${esc(nomeT(aba))}</h1><div class="barra">${t.dt>=0?datas():''}${t.sit>=0?sel('sit','Situação',uni(t.raw.map(r=>r.c[t.sit])),'Todas'):''}${B.length>1?sel('b','Backup',B.map(b=>[b.id,b.nome])):''}<button data-limpa>Limpar filtros</button><button data-vt aria-pressed="${verTudo}">${verTudo?'Mostrar só as colunas principais':`Mostrar as ${t.cols.length} colunas`}</button></div>
+  <div class="resumo"><span><b>${num(atual.length)}</b> linhas${t.dt>=0&&(x.de||x.ate)?`, período pela coluna ${esc(t.cols[t.dt])}`:''}${t.rep&&!x.b?`. ${num(t.rep)} repetidas entre backups foram juntadas`:''}</span><span class="fim"><button data-xls ${atual.length?'':'disabled'}>Exportar para Excel</button></span></div>
+  ${atual.length?`<div class="tab"><table><thead><tr>${cols.map(c=>`<th class="${nums.has(c)?'r':''}"><button data-ord="${c}">${esc(t.cols[c])}${o&&o[0]==c?(o[1]>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${atual.slice(pg*100,pg*100+100).map((r,i)=>`<tr class="a" data-r="${pg*100+i}">${cols.map((c,j)=>{const s=r.c[c]||'',z=(s.length>80?semHtml(s):s).slice(0,160);return`<td class="${nums.has(c)?'r':''}" title="${esc(z)}">${j?esc(z):`<button class="lig">${esc(z)||'Abrir'}</button>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${pags()}`:vazio()}`}
+const vazio=()=>{const o=Object.keys(conta).filter(k=>k!=aba&&conta[k]);return`<p>${termos.length||Object.values(f()).some(Boolean)?'Nada encontrado com essa pesquisa e esses filtros.':'Os backups carregados não têm registros aqui.'}${termos.length&&o.length?' A pesquisa tem resultados em: '+o.map(k=>`<button class="lig" data-aba="${esc(k)}">${esc(k=='notas'?'Notas fiscais':nomeT(k))} (${num(conta[k])})</button>`).join(', ')+'.':''}</p>`};
+const pags=()=>atual.length>100?`<div class="pag"><button data-pg="-1" ${pg?'':'disabled'}>Anterior</button><span>${num(pg*100+1)} a ${num(Math.min(atual.length,pg*100+100))} de ${num(atual.length)}</span><button data-pg="1" ${pg*100+100<atual.length?'':'disabled'}>Próxima</button></div>`:'';
+function telaB(){
+  return`<h1>Backups</h1>${ultimo?`<div class="aviso">${ultimo.map(r=>`<div><b>${esc(r.nome)}</b>: ${esc(r.msg)}${r.ruins?`. ${r.ruins} arquivo(s) com aviso, veja abaixo`:''}</div>`).join('')}</div>`:''}
+  <div class="soltar" id="soltar"><p style="margin-top:0">Escolha a pasta onde ficam os backups do Tiny. Ela pode ter vários ZIPs ou várias pastas já extraídas; cada um entra como um backup separado. Também dá para arrastar para cá.</p><p><label>Guardar em <select id="dest"><option value="">Empresa identificada pelo CNPJ das notas</option>${Object.keys(EMP).map(c=>`<option value="${esc(c)}" ${destino==c?'selected':''}>${esc(nomeE(c))}</option>`).join('')}<option value="outro" ${destino=='outro'?'selected':''}>Outro CNPJ</option></select></label> <input id="outro" placeholder="CNPJ" aria-label="CNPJ da empresa" ${destino=='outro'?'':'hidden'}></p>${bot}</div>
+  <p class="fraco">Cada CNPJ tem um banco de dados separado. Os dados ficam guardados neste navegador, neste computador, e nada é enviado pela internet. Guarde os ZIPs originais: se você limpar os dados do navegador, basta carregá-los de novo.</p>
+  ${Object.keys(EMP).map(c=>{const B=TB.filter(b=>b.emp==c);return`<h2>${esc(nomeE(c))}</h2><div class="tab"><table><thead><tr><th class="t">Nome</th><th class="t">Maior parte das notas</th><th class="t r">Notas</th><th class="t r">Linhas de planilha</th><th class="t">Avisos</th><th class="t"></th></tr></thead><tbody>${B.map(b=>`<tr><td><input data-nome="${b.id}" value="${esc(b.nome)}" aria-label="Nome do backup" size="34"></td><td>${b.de?dbr(b.de)+' a '+dbr(b.ate):b.notas?'':'Sem notas'}</td><td class="r">${num(b.notas)}</td><td class="r">${num(b.plan.reduce((a,p)=>a+p[1],0))}</td><td style="white-space:normal">${b.ruins.length?`<details><summary>${b.ruins.length}</summary>${b.ruins.slice(0,200).map(r=>`<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('')}</details>`:'Nenhum'}</td><td><button data-rem="${b.id}">Remover</button></td></tr>`).join('')}</tbody></table></div>`}).join('')}`}
+function telaC(){
+  return`<h1>Conferência da numeração</h1><p>Números que faltam entre a primeira e a última nota de cada série própria. Uma falta pode ser número inutilizado, nota de um período ainda não carregado ou nota que não veio no backup.</p><div class="tab"><table><thead><tr><th class="t">CNPJ emitente</th><th class="t">Série</th><th class="t">Do número</th><th class="t">Ao número</th><th class="t r">Notas</th><th class="t r">Faltando</th><th class="t">Quais</th></tr></thead><tbody>${faltas.map(x=>`<tr><td>${fdoc(x.c)}</td><td>${esc(x.s)}</td><td>${x.de}</td><td>${x.ate}</td><td class="r">${num(x.q)}</td><td class="r">${num(x.tot)}</td><td style="white-space:normal">${x.f.slice(0,60).map(([a,b])=>a==b?a:`${a} a ${b}`).join(', ')||'Sequência completa'}${x.f.length>60?` e mais ${num(x.f.length-60)} intervalos`:''}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- detalhe ---------- */
+let cacheX=[];
+async function lerXml(r){const[k,i]=r.x;let c=cacheX.find(x=>x[0]==k);if(!c){c=[k,JSON.parse(new TextDecoder().decode(await passa(await pega(dbs.get(TB.find(b=>b.id==k.split('|')[0]).emp),'xml',k),DecompressionStream,'gzip')))];cacheX.unshift(c);cacheX.length=Math.min(cacheX.length,4)}return c[1][i]}
+const pedidosDe=n=>{const t=T.pedidos_venda;if(!t||!n.ped.length||n.g=='terceiros')return[];const a=t.cols.indexOf('Número da ordem de compra'),b=t.cols.indexOf('Número do pedido'),d=t.cols.indexOf('CPF/CNPJ');return t.todos.filter(r=>n.ped.some(p=>r.c[a]==p||(r.c[b]==p&&dig(r.c[d])==n.t[0])))};
+let foco=null,aberto=null;
+function lado(ac,h){if($('#lado').hidden)foco=document.activeElement;$('#acoes').innerHTML=ac+'<button class="fechar" data-fecha>Fechar</button>';$('#folha').innerHTML=h;$('#lado').hidden=false;$('#folha').scrollTop=0;$('#folha').focus()}
+function fecha(){$('#lado').hidden=true;foco?.isConnected&&foco.focus()}
+async function abreNota(k){
+  const n=porK.get(k);if(!n)return;aberto=n;const r=abreXml(await lerXml(n)),i=fi(r.localName=='NFe'?r:fi(r,'NFe'),'infNFe'),em=fi(i,'emit'),de=fi(i,'dest'),en=fi(i,'entrega'),T_=fi(i,'total/ICMSTot'),pr=fi(r,'protNFe/infProt');
+  const c=(rot,v,s='')=>`<div class="c ${s}"><small>${rot}</small>${esc(v)||'&nbsp;'}</div>`,vl=(e,p)=>din(parseFloat(tv(e,p)||0)),qt=(s)=>parseFloat(s||0).toLocaleString('pt-BR',{maximumFractionDigits:10});
+  const end=(e)=>e?[tv(e,'xLgr'),tv(e,'nro'),tv(e,'xCpl'),tv(e,'xBairro'),`${tv(e,'xMun')} ${tv(e,'UF')}`,tv(e,'CEP')&&'CEP '+tv(e,'CEP')].filter(Boolean).join(', '):'';
+  const imp=(d,g,t)=>{const a=fi(d,'imposto/'+g);if(!a)return'';const x=[...a.getElementsByTagName('*')].find(y=>y.localName==t);return x?din(+x.textContent):''};
+  const canc=n.ev.filter(e=>/^11011[12]$/.test(e.tp)&&e.ok),cc=n.ev.filter(e=>!canc.includes(e)),refs=fs(fi(i,'ide'),'NFref').map(x=>tv(x,'refNFe')).filter(Boolean),peds=pedidosDe(n),dups=fs(fi(i,'cobr'),'dup'),pgs=fs(fi(i,'pag'),'detPag');
+  lado(`<button class="p" data-bx>Baixar XML</button><button data-pr>Imprimir ou salvar em PDF</button><button data-cp>Copiar chave</button>`,`<div class="doc">
+  ${canc.map(e=>`<div class="carimbo">Cancelada em ${dbr(e.d)}<small>${esc(e.txt)}</small></div>`).join('')}
+  <div class="quadro">${c('NF-e',`Nº ${n.n}, série ${n.s}`)}${c('Tipo',`${GR[n.g]}, ${FIN[n.fin]||''}`)}${c('Emissão',dbr(n.d)+' '+tv(i,'ide/dhEmi').slice(11,16))}${c('Situação',n.sit)}
+  ${c('Chave de acesso',k.replace(/(.{4})(?=.)/g,'$1 '),'s8')}${c('Protocolo',tv(pr,'nProt'),'s4')}${c('Natureza da operação',n.nat,'s12')}</div>
+  <h3>Emitente</h3><div class="quadro">${c('Nome',n.e[1],'s6')}${c('CNPJ/CPF',fdoc(n.e[0]))}${c('Inscrição estadual',tv(em,'IE'))}${c('Endereço',end(fi(em,'enderEmit')),'s12')}</div>
+  <h3>Destinatário</h3><div class="quadro">${c('Nome',n.t[1],'s6')}${c('CNPJ/CPF',fdoc(n.t[0]))}${c('Inscrição estadual',tv(de,'IE'))}${c('Endereço',end(fi(de,'enderDest')),'s9')}${c('Telefone',tv(de,'enderDest/fone'))}${en?c('Local de entrega',end(en),'s12'):''}</div>
+  <h3>Produtos</h3><div style="overflow-x:auto"><table><thead><tr>${['Código','Descrição','NCM','CFOP','Qtd','Unitário','Total','ICMS','IPI'].map((x,j)=>`<th class="${j>3?'r':''}">${x}</th>`).join('')}</tr></thead><tbody>${fs(i,'det').map(d=>{const p=fi(d,'prod');return`<tr><td>${esc(tv(p,'cProd'))}</td><td>${esc(tv(p,'xProd'))}</td><td>${esc(tv(p,'NCM'))}</td><td>${esc(tv(p,'CFOP'))}</td><td class="r">${qt(tv(p,'qCom'))} ${esc(tv(p,'uCom'))}</td><td class="r">${vl(p,'vUnCom')}</td><td class="r">${vl(p,'vProd')}</td><td class="r">${imp(d,'ICMS','vICMS')}</td><td class="r">${imp(d,'IPI','vIPI')}</td></tr>`}).join('')}</tbody></table></div>
+  <h3>Totais (R$)</h3><div class="quadro">${[['Produtos','vProd'],['Frete','vFrete'],['Seguro','vSeg'],['Desconto','vDesc'],['Outras despesas','vOutro'],['IPI','vIPI'],['Base ICMS','vBC'],['ICMS','vICMS'],['ICMS ST','vST'],['DIFAL destino','vICMSUFDest'],['PIS','vPIS'],['COFINS','vCOFINS']].map(([a,b])=>c(a,vl(T_,b),'s2')).join('')}<div class="c s12"><small>Total da nota</small><b style="font-size:17px">${vl(T_,'vNF')}</b></div></div>
+  <h3>Transporte e pagamento</h3><div class="quadro">${c('Frete',FRETE[tv(i,'transp/modFrete')]||'','s4')}${c('Transportadora',tv(i,'transp/transporta/xNome'),'s8')}${c('Pagamento',pgs.map(p=>`${tv(p,'xPag')||PAG[tv(p,'tPag')]||tv(p,'tPag')}: ${vl(p,'vPag')}`).join('; '),'s6')}${c('Duplicatas',dups.map(d=>`${dbr(tv(d,'dVenc'))}: ${vl(d,'vDup')}`).join('; '),'s6')}</div>
+  ${tv(i,'infAdic/infCpl')||tv(i,'infAdic/infAdFisco')?`<h3>Informações complementares</h3><div class="pre">${esc(semHtml([tv(i,'infAdic/infAdFisco'),tv(i,'infAdic/infCpl')].filter(Boolean).join('\n')))}</div>`:''}
+  ${cc.length?`<h3>Eventos</h3>${cc.map(e=>`<div class="pre">${dbr(e.d)}: ${esc(e.desc)}${e.ok?'':' (não registrado)'}. ${esc(e.txt)}</div>`).join('')}`:''}
+  ${refs.length?`<h3>Notas referenciadas</h3>${refs.map(x=>{const y=porK.get(x);return y?`<div><button class="lig" data-nota="${esc(x)}">Nº ${esc(y.n)}, ${esc(y.t[1])}, ${dbr(y.d)}</button></div>`:`<div>${esc(x)} (fora dos backups carregados)</div>`}).join('')}`:''}
+  ${n.ped.length?`<h3>Pedido</h3>${peds.length?peds.map(p=>`<div><button class="lig" data-ped="${T.pedidos_venda.todos.indexOf(p)}">Pedido ${esc(p.c[T.pedidos_venda.cols.indexOf('Número do pedido')])}, ${esc(p.c[T.pedidos_venda.cols.indexOf('Situação')])}, ordem ${esc(p.c[T.pedidos_venda.cols.indexOf('Número da ordem de compra')])}</button></div>`).join(''):`<div>Número informado na nota: ${esc(n.ped.join(', '))}</div>`}`:''}
+  <p class="fraco" style="margin-bottom:0">Espelho para consulta gerado do XML. Não substitui o DANFE. Backup: ${esc(n.b.map(nomeB).join(', '))}</p></div>`)}
+function abreLinha(tipo,r){aberto=null;const t=T[tipo];let ex='';
+  if(tipo=='pedidos_venda'){const ns=N.filter(n=>n.ped.length&&n.g!='terceiros'&&pedCasa(n,r,t));ex=`<h3>Notas deste pedido</h3>${ns.map(n=>`<div><button class="lig" data-nota="${esc(n.k)}">Nº ${esc(n.n)}, série ${esc(n.s)}, ${dbr(n.d)}, ${GR[n.g]}, R$ ${din(n.v/100)}, ${n.sit}</button></div>`).join('')||'Nenhuma nota encontrada pelo número do pedido.'}`}
+  const val=(c,s)=>/^https?:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noreferrer noopener">${esc(s)}</a>`:`<span class="pre">${esc(/<\w+[^>]*>/.test(s)?semHtml(s):s)}</span>`;
+  lado('<button data-pr>Imprimir ou salvar em PDF</button>',`<div class="doc"><h3 style="margin-top:0;font-size:18px">${esc(nomeT(tipo))}</h3><dl>${t.cols.map((c,i)=>r.c[i]?`<dt>${esc(c)}</dt><dd>${val(c,r.c[i])}</dd>`:'').join('')}<dt>Backup</dt><dd>${esc(nomeB(r.b))}</dd></dl>${ex}${r.ant?`<h3>Em backups anteriores</h3>${r.ant.map(a=>{const d=t.cols.map((c,i)=>(a.c[i]||'')!=(r.c[i]||'')?`${esc(c)}: ${esc(semHtml(a.c[i]||'vazio').slice(0,120))}`:'').filter(Boolean);return`<div><b>${esc(nomeB(a.b))}</b>: ${d.join('; ')||'igual'}</div>`}).join('')}`:''}</div>`)}
+const pedCasa=(n,r,t)=>{const a=r.c[t.cols.indexOf('Número da ordem de compra')],b=r.c[t.cols.indexOf('Número do pedido')],d=dig(r.c[t.cols.indexOf('CPF/CNPJ')]);return n.ped.some(p=>p==a||(p==b&&d==n.t[0]))};
+
+/* ---------- exportar ---------- */
+const xe=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').slice(0,32000).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function excel(nome,cab,linhas){
+  const L=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s},p=['<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cab.map((_,i)=>`<col min="${i+1}" max="${i+1}" width="20" customWidth="1"/>`).join('')+'</cols><sheetData>'];
+  const cel=(v,r,c,h)=>{const ref=L(c)+r;if(v==null||v==='')return'';if(typeof v=='number')return`<c r="${ref}" s="2"><v>${v}</v></c>`;const d=iso(v);if(d&&v.length==10){const n=Date.parse(d+'T00:00:00Z')/864e5+25569;if(n>60)return`<c r="${ref}" s="1"><v>${n}</v></c>`}if(!h&&/^-?(\d{1,3}(\.\d{3})*|\d+),\d+$/.test(v))return`<c r="${ref}" s="2"><v>${nBR(v)}</v></c>`;return`<c r="${ref}" t="inlineStr"${h?' s="3"':''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  [cab,...linhas].forEach((l,i)=>p.push(`<row r="${i+1}">${l.map((v,c)=>cel(v,i+1,c,!i)).join('')}</row>`));
+  p.push(`</sheetData><autoFilter ref="A1:${L(cab.length-1)}${linhas.length+1}"/></worksheet>`);
+  const z=new Zip,R='http://schemas.openxmlformats.org/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  await z.add('[Content_Types].xml',H+`<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+  await z.add('_rels/.rels',H+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  await z.add('xl/workbook.xml',H+`<workbook xmlns="${R}spreadsheetml/2006/main" xmlns:r="${R}officeDocument/2006/relationships"><sheets><sheet name="${xe(nome).slice(0,31)}" sheetId="1" r:id="rId1"/></sheets></workbook>`);
+  await z.add('xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  await z.add('xl/styles.xml',H+`<styleSheet xmlns="${R}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf numFmtId="14" applyNumberFormat="1"/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  await z.add('xl/worksheets/sheet1.xml',new Uint8Array(await new Blob(p).arrayBuffer()));
+  baixa(z.blob('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),nome+'.xlsx')}
+const linhasNota=l=>[['Número','Série','Emissão','Tipo','Finalidade','Situação','CNPJ emitente','Emitente','UF emitente','CNPJ/CPF destinatário','Destinatário','Município','UF','Natureza','Valor','Pedido','SKUs','Chave','Backup'],l.map(n=>[n.n,n.s,dbr(n.d),GR[n.g],FIN[n.fin]||n.fin,n.sit,fdoc(n.e[0]),n.e[1],n.e[2],fdoc(n.t[0]),n.t[1],n.t[3],n.t[2],n.nat,n.v/100,n.ped.join(', '),n.it.map(x=>x[0]).join(', '),n.k,n.b.map(nomeB).join(', ')])];
+async function guarda(fn){if(ocupado)return;ocupado=true;try{await fn()}catch(e){alert('Não deu para concluir: '+e.message)}finally{ocupado=false;anda()}}
+const pasta=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60).replace(/[. ]+$/,'')||'Sem nome';
+function dlgSep(){const l=atual.filter(n=>marc.has(n.k)),a=l.length?l:atual;
+  $('#dlg').innerHTML=`<h2 style="margin-top:0">Separar XMLs</h2><p>${num(a.length)} notas ${l.length?'marcadas':'do filtro atual'} vão para um ZIP, com cartas de correção e cancelamentos junto. Criar pastas por:</p><form method="dialog">${[['e','CNPJ emitente'],['g','Tipo: saída, entrada própria ou recebida',1],['s','Situação: autorizada ou cancelada',1],['m','Ano e mês',1],['c','Cliente (nome do destinatário)']].map(([v,r,c])=>`<label><input type="checkbox" name="p" value="${v}" ${c?'checked':''}> ${r}</label>`).join('')}<div class="resumo"><button class="p" value="ok">Baixar ZIP</button><button value="">Voltar</button></div></form>`;
+  const d=$('#dlg');d.returnValue='';d.onclose=()=>{if(d.returnValue=='ok')guarda(()=>separa(a,[...d.querySelectorAll('[name=p]:checked')].map(x=>x.value)))};d.showModal()}
+async function separa(l,ps){
+  const V={e:n=>fdoc(n.e[0]).replace('/','-'),g:n=>GR[n.g],s:n=>n.sit,m:n=>n.d.slice(0,4)+'/'+n.d.slice(5,7),c:n=>pasta(n.t[1])};
+  l=[...l].sort((a,b)=>a.x[0]<b.x[0]?-1:a.x[0]>b.x[0]?1:0);const partes=Math.ceil(l.length/30000);let feito=0;
+  for(let p=0;p<partes;p++){const z=new Zip,usados=new Set;for(const n of l.slice(p*30000,p*30000+30000)){const dir=ps.map(x=>V[x](n)+'/').join('');for(const r of[n,...n.ev]){const nome=dir+r.f;if(!usados.has(nome)){usados.add(nome);await z.add(nome,await lerXml(r))}}if(++feito%100==0){anda(`Separando ${num(feito)} de ${num(l.length)} notas`,feito/l.length);await pausa()}}
+    baixa(z.blob(),`notas-separadas${partes>1?'-parte-'+(p+1):''}.zip`)}}
+
+/* ---------- eventos ---------- */
+let tq;$('#q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{q=e.target.value;if((aba=='backups'||aba=='conf')&&q&&B.length)aba='notas';pinta()},220)});
+document.addEventListener('click',async e=>{
+  const g=s=>e.target.closest(s);let x;
+  if(x=g('[data-m]')){marc[x.checked?'add':'delete'](x.dataset.m);const y=$('#main').scrollTop;tela();$('#main').scrollTop=y;return}
+  if(x=g('[data-mt]')){atual.forEach(n=>marc[x.checked?'add':'delete'](n.k));return tela()}
+  if(x=g('[data-aba]')){aba=x.dataset.aba;pg=0;verTudo=false;ultimo=null;fecha();menu();tela();$('#main').scrollTop=0;return}
+  if(x=g('[data-imp]')){if(!ocupado)$('#'+x.dataset.imp).click();return}
+  if(x=g('[data-g]')){f().g=x.dataset.g;pg=0;return tela()}
+  if(g('[data-limpa]')){F[aba]={};pg=0;return tela()}
+  if(g('[data-vt]')){verTudo=!verTudo;return tela()}
+  if(x=g('[data-ord]')){const k=aba=='notas'?x.dataset.ord:+x.dataset.ord,o=ord[aba]||(aba=='notas'?['d',-1]:null);ord[aba]=[k,o&&o[0]==k?-o[1]:1];pg=0;return tela()}
+  if(x=g('[data-pg]')){pg+=+x.dataset.pg;tela();$('#main').scrollTop=0;return}
+  if(g('[data-sep]'))return dlgSep();
+  if(g('[data-xls]'))return guarda(async()=>{anda('Gerando a planilha');await pausa();if(atual.length>1048000)throw Error('passa do limite de linhas do Excel; use os filtros');if(aba=='notas'){const l=atual.filter(n=>marc.has(n.k));await excel('Notas fiscais',...linhasNota(l.length?l:atual))}else await excel(nomeT(aba),[...T[aba].cols,'Backup'],atual.map(r=>[...T[aba].cols.map((_,i)=>r.c[i]),nomeB(r.b)]))});
+  if(g('[data-fecha]'))return fecha();
+  if(g('[data-pr]'))return print();
+  if(g('[data-bx]'))return baixa(new Blob([await lerXml(aberto)],{type:'application/xml'}),aberto.f);
+  if(x=g('[data-cp]')){try{await navigator.clipboard.writeText(aberto.k);x.textContent='Chave copiada'}catch{prompt('Copie a chave:',aberto.k)}return}
+  if(x=g('[data-nota]'))return abreNota(x.dataset.nota);
+  if(x=g('[data-ped]'))return abreLinha('pedidos_venda',T.pedidos_venda.todos[x.dataset.ped]);
+  if(x=g('[data-rem]')){const b=TB.find(b=>b.id==x.dataset.rem);if(!ocupado&&confirm(`Remover “${b.nome}” deste leitor? O ZIP ou a pasta original não é alterado.`))guarda(async()=>{await apagaB(dbs.get(b.emp),b.id);TB=TB.filter(x=>x!=b);await limpaVazias();cacheX=[];marc.clear();ultimo=null;await carrega();pinta()});return}
+  if((x=g('tr[data-k]'))&&!g('td:first-child')){document.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));x.classList.add('sel');return abreNota(x.dataset.k)}
+  if(x=g('tr[data-r]'))return abreLinha(aba,atual[x.dataset.r]);
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id=='emp'){if(ocupado){t.value=emp;return}ocupado=true;try{trocaE(t.value);await carrega();ultimo=null;pinta()}finally{ocupado=false;anda()}return}
+  if(t.id=='dest'){destino=t.value;$('#outro').hidden=destino!='outro';if(destino=='outro')$('#outro').focus();return}
+  if(t.dataset.f){if(t.type=='date'&&t.value&&t.value<'1990')return;f()[t.dataset.f]=t.value;pg=0;tela();$(`[data-f="${t.dataset.f}"]`)?.focus();return}
+  if(t.dataset.nome){const b=TB.find(b=>b.id==t.dataset.nome),d=dbs.get(b.emp),v=t.value.trim();if(!v){t.value=b.nome;return}b.nome=v;const r=await pega(d,'backups',b.id);r.nome=v;await grava(d,'backups',b.id,r);return}
+  if(t.id=='fPasta'||t.id=='fZip'){const l=[...t.files].map(file=>({file,path:file.webkitRelativePath||file.name}));t.value='';importa(l)}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#lado').hidden&&!$('#dlg').open)fecha();if(e.key=='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
+document.addEventListener('dragover',e=>{e.preventDefault();$('#soltar')?.classList.add('em')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#soltar')?.classList.remove('em')});
+document.addEventListener('drop',async e=>{e.preventDefault();$('#soltar')?.classList.remove('em');const en=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry?.()).filter(Boolean),o=[];
+  const and=async(x,p)=>{if(x.isFile)o.push({file:await new Promise((a,b)=>x.file(a,b)),path:p+x.name});else{const r=x.createReader();for(;;){const l=await new Promise((a,b)=>r.readEntries(a,b));if(!l.length)break;for(const y of l)await and(y,p+x.name+'/')}}};
+  for(const x of en)await and(x,'');importa(o)});
+(async()=>{try{if(!window.DecompressionStream)throw Error('Este navegador é antigo. Abra este arquivo no Chrome ou no Edge atualizado.');await abreEmpresas();await carrega();if(!B.length)aba='backups';pinta()}catch(e){anda();$('#main').innerHTML=`<h1>Não foi possível abrir</h1><p>${esc(e.message)}</p>`}})();
+</script></body></html>
