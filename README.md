@@ -10,10 +10,12 @@ Consulta de backups do Tiny ERP: notas fiscais (XML) e planilhas (CSV), de vári
 2. O programa identifica o CNPJ pelas notas e guarda cada empresa em um banco separado.
 3. No topo, escolha a empresa ou **Todas as empresas**.
 
-Backup que só tem planilhas não traz o CNPJ: escolha a empresa em **Guardar em** antes de carregar.
+O relatório de pedidos em Excel (com `numero_pedido_erp` e `numero_nota_fiscal`) liga cada pedido à nota, nos dois sentidos. Como o número da nota se repete entre séries, a ligação também confere data, cliente, valor ou código do pedido.
+
+Se a empresa não for identificada, escolha em **Guardar em** antes de carregar.
 
 ## Onde ficam os dados
 
-No navegador do computador que carregou os backups (IndexedDB), um banco por CNPJ. Nada é enviado pela internet, e outro computador começa vazio.
+No navegador (IndexedDB), um banco por CNPJ. Com uma chave de acesso do GitHub, o programa também envia os arquivos para o repositório **privado** `backups-tiny` e busca de lá em outros computadores. A chave fica só no navegador; nunca coloque uma chave neste código.
 
-**Não coloque backups neste repositório.** Eles têm nome, CPF, endereço e telefone de clientes. O `.gitignore` só aceita os arquivos do programa.
+**Não coloque backups neste repositório, que é público.** Eles têm nome, CPF, endereço e telefone de clientes.

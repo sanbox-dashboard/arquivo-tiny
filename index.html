@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com">
 <title>Arquivo Tiny</title>
 <style>
 :root{--tinta:#23285f;--texto:#1c1f33;--fraco:#5d6280;--linha:#c9cde0;--fundo:#eef0f7;--papel:#fff;--verde:#cfead6;--amarela:#fbe99a;--rosa:#f8cfdc;--erro:#a51d2d;
@@ -73,7 +73,7 @@ dialog{border:1px solid var(--tinta);border-radius:3px;padding:20px;max-width:48
 <nav id="nav"></nav><main id="main"></main>
 <aside id="lado" hidden><div class="acoes" id="acoes"></div><div id="folha" tabindex="-1"></div></aside>
 <dialog id="dlg"></dialog><div id="and" role="status" hidden></div>
-<input type="file" id="fPasta" webkitdirectory multiple hidden><input type="file" id="fZip" accept=".zip" multiple hidden>
+<input type="file" id="fPasta" webkitdirectory multiple hidden><input type="file" id="fZip" accept=".zip,.xlsx,.csv" multiple hidden>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -87,8 +87,8 @@ const GR={saida:'Saída',entrada:'Entrada própria',terceiros:'Recebida'};
 const FIN={1:'Normal',2:'Complementar',3:'Ajuste',4:'Devolução',5:'Nota de crédito',6:'Nota de débito'};
 const PAG={'01':'Dinheiro','02':'Cheque','03':'Cartão de crédito','04':'Cartão de débito','05':'Crédito loja','10':'Vale alimentação','11':'Vale refeição','12':'Vale presente','13':'Vale combustível','14':'Duplicata','15':'Boleto','16':'Depósito','17':'PIX','18':'Transferência','19':'Fidelidade','20':'PIX','90':'Sem pagamento','99':'Outros'};
 const FRETE={0:'Por conta do emitente',1:'Por conta do destinatário',2:'Por conta de terceiros',3:'Próprio, emitente',4:'Próprio, destinatário',9:'Sem frete'};
-const NOMES={pedidos_venda:'Pedidos de venda',contas_receber:'Contas a receber',contas_pagar:'Contas a pagar',caixa_bancos:'Caixa e bancos',produtos:'Produtos',contatos:'Contatos',pedidos_compra:'Pedidos de compra',propostas:'Propostas'};
-const COLS={pedidos_venda:['Número do pedido','Data','Nome do contato','CPF/CNPJ','Código (SKU)','Descrição','Quantidade','Valor unitário','Situação','Número da ordem de compra'],contas_receber:['Cliente','Data Emissão','Data Vencimento','Data Liquidação','Valor documento','Saldo','Situação','Número documento','Histórico','Forma de recebimento'],contas_pagar:['Fornecedor','Data Emissão','Data Vencimento','Data Liquidação','Valor documento','Saldo','Situação','Número documento','Categoria','Histórico'],caixa_bancos:['Data','Tipo','Valor','Contato','CNPJ','Histórico','Categoria','Conta'],produtos:['Código (SKU)','Descrição','Marca','Preço','Preço de custo','Estoque','GTIN/EAN','Situação','Fornecedor'],contatos:['Nome','CNPJ / CPF','Cidade','Estado','Fone','Celular','E-mail','Situação','Tipos de Contatos']};
+const NOMES={relatorio_pedidos:'Pedidos e notas',pedidos_venda:'Pedidos de venda',contas_receber:'Contas a receber',contas_pagar:'Contas a pagar',caixa_bancos:'Caixa e bancos',produtos:'Produtos',contatos:'Contatos',pedidos_compra:'Pedidos de compra',propostas:'Propostas'};
+const COLS={relatorio_pedidos:['Pedido no Tiny','Data','Cliente','Pedido no e-commerce','Canal','Situação','Valor total','Nº da nota'],pedidos_venda:['Número do pedido','Data','Nome do contato','CPF/CNPJ','Código (SKU)','Descrição','Quantidade','Valor unitário','Situação','Número da ordem de compra'],contas_receber:['Cliente','Data Emissão','Data Vencimento','Data Liquidação','Valor documento','Saldo','Situação','Número documento','Histórico','Forma de recebimento'],contas_pagar:['Fornecedor','Data Emissão','Data Vencimento','Data Liquidação','Valor documento','Saldo','Situação','Número documento','Categoria','Histórico'],caixa_bancos:['Data','Tipo','Valor','Contato','CNPJ','Histórico','Categoria','Conta'],produtos:['Código (SKU)','Descrição','Marca','Preço','Preço de custo','Estoque','GTIN/EAN','Situação','Fornecedor'],contatos:['Nome','CNPJ / CPF','Cidade','Estado','Fone','Celular','E-mail','Situação','Tipos de Contatos']};
 const nomeT=t=>NOMES[t]||(t.charAt(0).toUpperCase()+t.slice(1).replace(/_/g,' '));
 
 /* ---------- banco local ---------- */
@@ -144,6 +144,36 @@ class Zip{constructor(){this.p=[];this.c=[];this.o=0;this.n=0}
   blob(tipo='application/zip'){const cd=new Blob(this.c),h=new DataView(new ArrayBuffer(22));h.setUint32(0,0x06054b50,true);h.setUint16(8,this.n,true);h.setUint16(10,this.n,true);h.setUint32(12,cd.size,true);h.setUint32(16,this.o,true);return new Blob([...this.p,cd,h.buffer],{type:tipo})}}
 function baixa(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 
+/* ---------- Excel ---------- */
+const xun=t=>t.includes('&')?t.replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&'):t;
+const xat=(t,n)=>xun(t.match(new RegExp('(?:^|\\s)'+n+'="([^"]*)"'))?.[1]||'');
+const xts=t=>{let o='';for(const m of t.replace(/<rPh[\s\S]*?<\/rPh>/g,'').matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([^<]*)</g))o+=m[1];return xun(o)};
+async function lerXlsx(blob){ // devolve [{nome, linhas}], células como texto no formato brasileiro
+  const z=new Map((await lerZip(blob)).map(a=>[a.nome.replace(/^\//,''),a])),le=async n=>z.has(n)?new TextDecoder().decode(await z.get(n).bytes()):'';
+  const wb=await le('xl/workbook.xml');if(!wb)throw Error('não é uma planilha do Excel válida');
+  const rel={};for(const m of(await le('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\s([^>]*)>/g))rel[xat(m[1],'Id')]=xat(m[1],'Target');
+  const ss=[];for(const m of(await le('xl/sharedStrings.xml')).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>|<(?:\w+:)?si\/>/g))ss.push(m[1]?xts(m[1]):'');
+  const st=await le('xl/styles.xml'),fm={};for(const m of st.matchAll(/<numFmt\s([^>]*)>/g))fm[xat(m[1],'numFmtId')]=xat(m[1],'formatCode');
+  const ehD=[...(st.match(/<cellXfs[\s\S]*?<\/cellXfs>/)?.[0]||'').matchAll(/<xf\s([^>]*)>/g)].map(m=>{const i=+xat(m[1],'numFmtId');return i>=14&&i<=17||i==22||!!fm[i]&&/[dy]/i.test(fm[i].replace(/"[^"]*"|\[[^\]]*\]|\\./g,''))}),d1904=/date1904="(1|true)"/.test(wb);
+  const out=[];
+  for(const m of wb.matchAll(/<(?:\w+:)?sheet\s([^>]*)>/g)){const alvo=(rel[xat(m[1],'r:id')]||'').replace(/^\/?(xl\/)?/,'xl/');if(!/worksheets\//.test(alvo))continue;
+    const t=await le(alvo),L=[];
+    for(const l of t.matchAll(/<(?:\w+:)?row(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?row>/g)){const o=[];let prox=0;
+      for(const c of l[1].matchAll(/<(?:\w+:)?c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)){const at=c[1]||'',rf=at.match(/\sr="([A-Z]+)/)?.[1],tp=at.match(/\st="(\w+)"/)?.[1];let i=prox;if(rf){i=0;for(const h of rf)i=i*26+h.charCodeAt(0)-64;i--}prox=i+1;
+        const co=c[2]||'';let v=co.match(/<(?:\w+:)?v(?:\s[^>]*)?>([^<]*)</)?.[1]??'';
+        if(tp=='s')v=ss[+v]??'';else if(tp=='inlineStr')v=xts(co);else if(tp=='str')v=xun(v);else if(tp=='b')v=v=='1'?'Sim':'Não';
+        else if(v!==''&&tp!='e'){const n=+v;if(ehD[+(at.match(/\ss="(\d+)"/)?.[1]||0)]&&n>0&&n<2958466)v=dbr(new Date(Math.round((n+(d1904?1462:0)-25569)*864e5)).toISOString());else if(isFinite(n))v=n.toLocaleString('pt-BR',{useGrouping:false,maximumFractionDigits:10})}
+        while(o.length<i)o.push('');o[i]=v}
+      if(o.some(x=>x!==''))L.push(o)}
+    if(L.length)out.push({nome:xat(m[1],'name'),linhas:L})}
+  return out}
+const REL={data_pedido:'Data',cliente:'Cliente',situacao:'Situação',numero_pedido_erp:'Pedido no Tiny',numero_pedido_ecommerce:'Pedido no e-commerce',numero_pedido_canal:'Pedido no canal',numero_nota_fiscal:'Nº da nota',valor_total_pedido:'Valor total',canal_venda:'Canal'};
+function ajustaRel(R){ // reconhece o relatório de pedidos com número da nota
+  const h=R[0].map(c=>norm(c).trim());if(!h.includes('numero_pedido_erp')||!h.includes('numero_nota_fiscal'))return false;
+  const n=h.length,iv=h.indexOf('valor_total_pedido'),ii=[h.indexOf('numero_pedido_erp'),h.indexOf('numero_nota_fiscal')],id=h.indexOf('data_pedido');R[0]=h.map((c,i)=>REL[c]||R[0][i]);
+  for(let j=1;j<R.length;j++){const l=R[j];while(l.length<n)l.push('');if(id>=0&&/^\d{4}-\d\d-\d\d/.test(l[id]))l[id]=dbr(l[id]);for(const i of ii)l[i]=l[i].replace(/[.,]0+$/,'');if(iv>=0&&/^-?\d+([.,]\d+)?$/.test(l[iv]))l[iv]=(+l[iv].replace(',','.')).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  return true}
+
 /* ---------- leitura ---------- */
 const texto=u=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{return new TextDecoder('windows-1252').decode(u)}};
 function csv(t){
@@ -176,27 +206,37 @@ function indexa(s){
 function anda(t,f){const a=$('#and');a.hidden=!t;if(t)a.innerHTML=esc(t)+(f!=null?`<progress max="1" value="${f}"></progress>`:'')}
 
 let B=[],N=[],porK=new Map,T={},faltas=[],ocupado=false;
+const cnpjNome=n=>n.match(/(?:^|\D)(\d{14})(?!\d)/)?.[1];
+async function achaPorPedidos(rel){ // descobre a empresa do relatório comparando com pedidos e notas já carregados
+  const cp=rel[0].indexOf('Pedido no Tiny'),cc=rel[0].indexOf('Cliente'),cn=rel[0].indexOf('Nº da nota'),P=new Set,Q=new Set;for(const l of rel.slice(1)){const c=norm(l[cc]||'').trim();P.add(l[cp]+'|'+c);if(l[cn])Q.add(l[cn]+'|'+c)}
+  const pts=[];for(const[c,d]of dbs){let q=0;for(const[,v]of await lerTudo(d,'dados')){if(v.idx){for(const n of v.idx)if(!n.ev&&n.e[0]==c&&Q.has(n.n+'|'+norm(n.t[1]).trim()))q++}else if(v.tipo=='pedidos_venda'){const a=v.cols.indexOf('Número do pedido'),b=v.cols.indexOf('Nome do contato');for(const l of v.rows)if(P.has(l[a]+'|'+norm(l[b]||'').trim()))q++}}pts.push([q,c])}
+  pts.sort((a,b)=>b[0]-a[0]);return pts[0]&&pts[0][0]>=20&&pts[0][0]>5*(pts[1]?.[0]||0)?pts[0][1]:''}
 const chaveArq=n=>n.match(/(?:^|\D)(\d{6}[0-9A-Z]{12}\d{2}(?:55|65)\d{22})(?!\d)/)?.[1];
 async function achaCnpj(arqs,base){const q={};let l=arqs.filter(a=>/\.xml$/i.test(a.nome)).map(a=>chaveArq(base(a))).filter(Boolean);
   if(!l.length)for(const a of arqs.filter(a=>/\.xml$/i.test(a.nome)).slice(0,300)){try{const r=indexa(texto(await a.bytes()));if(r)l.push(r.k)}catch{}}
   for(const k of l){const c=k.slice(6,20);q[c]=(q[c]||0)+1}return Object.entries(q).sort((a,b)=>b[1]-a[1])[0]?.[0]}
-async function importaGrupo(nome,arqs,dest){
+async function importaGrupo(nome,arqs,dest,sha){
   const base=a=>a.nome.split(/[\\/]/).pop();
-  const ass=crc(new TextEncoder().encode(arqs.map(a=>base(a)+a.size).sort().join('|')))+'-'+arqs.length;
-  if(!arqs.some(a=>/\.(xml|csv)$/i.test(a.nome)))return{nome,msg:'nenhuma nota ou planilha encontrada'};
-  const cn=dest||await achaCnpj(arqs,base);if(!cn)return{nome,msg:'não tem notas para identificar o CNPJ. Escolha a empresa no campo “Guardar em” e carregue de novo'};
-  const ja=TB.find(b=>b.ass==ass);if(ja)return{nome,emp:ja.emp,msg:`já estava carregado em ${nomeE(ja.emp)} como “${ja.nome}”`+(ja.emp!=cn?'. Para trocar de empresa, remova e carregue de novo':'')};
+  const so=arqs.length==1&&/\.xlsx$/i.test(arqs[0].nome),ass=so?'x'+crc(await arqs[0].bytes()):crc(new TextEncoder().encode(arqs.map(a=>base(a)+a.size).sort().join('|')))+'-'+arqs.length;
+  const pre=TB.find(b=>b.ass==ass);if(pre){if(sha&&pre.sha!=sha){pre.sha=sha;const{id,emp,...v}=pre;await grava(dbs.get(emp),'backups',id,v)}return{nome,emp:pre.emp,ja:1,msg:`já estava carregado em ${nomeE(pre.emp)} como “${pre.nome}”`}}
+  if(!arqs.some(a=>/\.(xml|csv|xlsx)$/i.test(a.nome)))return{nome,msg:'nenhuma nota ou planilha encontrada'};
+  const tabs=[],ruinsX=[];
+  for(const a of arqs.filter(a=>/\.xlsx$/i.test(a.nome)&&!base(a).startsWith('~$'))){anda('Lendo a planilha '+base(a));await pausa();try{const u=await a.bytes(),ab=await lerXlsx(new Blob([u]));if(!ab.length)ruinsX.push([a.nome,'planilha vazia']);const bn=base(a).replace(/\.xlsx$/i,'');for(const x of ab)tabs.push({R:x.linhas,arq:ab.length>1?bn+' - '+x.nome:bn})}catch(e){ruinsX.push([a.nome,e.message])}}
+  for(const t of tabs){t.rel=ajustaRel(t.R);t.tipo=t.rel?'relatorio_pedidos':t.arq.replace(/[|]/g,' ')}
+  let cn=dest||cnpjNome(nome)||await achaCnpj(arqs,base);const rr=tabs.find(t=>t.rel);if(!cn&&rr){anda('Identificando a empresa do relatório');await pausa();cn=await achaPorPedidos(rr.R)}
+  if(!cn)return{nome,msg:'não deu para identificar o CNPJ. Escolha a empresa no campo “Guardar em” e carregue de novo'};
   const db=await bancoDe(cn),B=TB.filter(b=>b.emp==cn);let ficha=null;
   let nm=nome,c=2,c2;while(B.some(b=>b.nome==nm))nm=`${nome} (${c++})`;
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),pro=[],reg={nome:nm,ass,em:new Date().toISOString(),notas:0,ev:0,plan:[],ruins:[]};
-  const xml=arqs.filter(a=>/\.xml$/i.test(a.nome)),cs=arqs.filter(a=>/\.csv$/i.test(a.nome)),out=arqs.filter(a=>!/\.(xml|csv|html?|ini|db|DS_Store)$/i.test(a.nome));
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),pro=[],reg={nome:nm,ass,sha:sha||'',em:new Date().toISOString(),notas:0,ev:0,plan:[],ruins:ruinsX};
+  const xml=arqs.filter(a=>/\.xml$/i.test(a.nome)),cs=arqs.filter(a=>/\.csv$/i.test(a.nome)),out=arqs.filter(a=>!/\.(xml|csv|xlsx|html?|ini|db|DS_Store)$/i.test(a.nome));
   out.forEach(a=>reg.ruins.push([a.nome,'formato que este leitor não abre']));
   try{
     for(const a of cs){let R;try{R=csv(texto(await a.bytes()))}catch(e){reg.ruins.push([a.nome,e.message]);continue}
       if(!R.length){reg.ruins.push([a.nome,'planilha vazia']);continue}
-      const tipo=base(a).replace(/\.csv$/i,'').replace(/_\d+-\d+$/,''),cols=R.shift();
-      const tortas=R.filter(r=>r.length!=cols.length).length;if(tortas)reg.ruins.push([a.nome,`${tortas} linha(s) com número de colunas diferente do cabeçalho; foram carregadas mesmo assim`]);
-      await grava(db,'dados',`${id}|p|${base(a)}`,{b:id,tipo,arq:base(a),cols,rows:R});reg.plan.push([tipo,R.length])}
+      tabs.push({R,arq:base(a),tipo:ajustaRel(R)?'relatorio_pedidos':base(a).replace(/\.csv$/i,'').replace(/_\d+-\d+$/,'')})}
+    for(const{R,arq,tipo}of tabs){const cols=R.shift();if(!/\.csv$/i.test(arq))for(const l of R)while(l.length<cols.length)l.push('');
+      const tortas=R.filter(r=>r.length!=cols.length).length;if(tortas)reg.ruins.push([arq,`${tortas} linha(s) com número de colunas diferente do cabeçalho; foram carregadas mesmo assim`]);
+      await grava(db,'dados',`${id}|p|${arq}`,{b:id,tipo,arq,cols,rows:R});reg.plan.push([tipo,R.length]);if(tipo=='relatorio_pedidos'){const d=cols.indexOf('Data'),l=R.map(x=>iso(x[d])).filter(Boolean).sort();reg.pde=l[0]||'';reg.pate=l.at(-1)||''}}
     const vistas=new Set,ds=[];
     for(let i=0;i<xml.length;i+=100){
       anda(`${nm}: lendo ${num(Math.min(i+100,xml.length))} de ${num(xml.length)} XMLs`,i/xml.length);
@@ -207,24 +247,55 @@ async function importaGrupo(nome,arqs,dest){
       if(bons.length){await grava(db,'xml',key,(await passa(JSON.stringify(bons),CompressionStream,'gzip')).buffer);await grava(db,'dados',`${id}|n|${String(i).padStart(8,'0')}`,{b:id,idx})}}
     if(!reg.notas&&!reg.ev&&!reg.plan.length){await apagaB(db,id);return{nome,emp:cn,msg:'nenhuma nota ou planilha encontrada'}}
     if(/^[0-9a-f-]{24,}$/i.test(nome)&&ds.length){ds.sort();const c=Math.floor(ds.length*.005),ma=d=>d.slice(5,7)+'-'+d.slice(0,4);const base=`Notas ${ma(ds[c])} a ${ma(ds[ds.length-1-c])}`;nm=base;c2=2;while(B.some(b=>b.nome==nm))nm=`${base} (${c2++})`;reg.nome=nm}
-    ds.sort();{const c=Math.floor(ds.length*.005);reg.de=ds[c]||'';reg.ate=ds[ds.length-1-c]||''}
+    ds.sort();{const c=Math.floor(ds.length*.005);reg.de=ds[c]||'';reg.ate=ds[ds.length-1-c]||'';if(!ds.length){reg.de=reg.pde||'';reg.ate=reg.pate||''}}
     await grava(db,'backups',id,reg);TB.push({id,emp:cn,...reg});if(ficha&&!EMP[cn].nome){EMP[cn]={nome:ficha[1],uf:ficha[2]};await grava(reg0,'backups',cn,EMP[cn])}
-    return{nome:nm,ok:1,emp:cn,msg:`${nomeE(cn)}, ${num(reg.notas)} notas, ${num(reg.ev)} eventos e ${reg.plan.length} planilhas`,ruins:reg.ruins.length}
+    return{nome:nm,ok:1,emp:cn,msg:`${nomeE(cn)}, `+(reg.notas?`${num(reg.notas)} notas, ${num(reg.ev)} eventos e ${reg.plan.length} planilhas`:reg.plan.map(x=>`${num(x[1])} linhas em ${nomeT(x[0])}`).join(', ')),ruins:reg.ruins.length}
   }catch(e){await apagaB(db,id).catch(()=>{});return{nome,emp:cn,msg:'não foi carregado: '+(e.name=='QuotaExceededError'?'falta espaço em disco para o navegador':e.message)}}}
 let ultimo=null;
 async function limpaVazias(){for(const c of Object.keys(EMP))if(!TB.some(b=>b.emp==c)){dbs.get(c).close();dbs.delete(c);delete EMP[c];indexedDB.deleteDatabase('arquivo-tiny-'+c);await tx(reg0,'backups','readwrite',t=>t.objectStore('backups').delete(c))}
   if(emp!='*'&&!EMP[emp]||emp=='*'&&Object.keys(EMP).length<2)emp=Object.keys(EMP)[0]||''}
 function trocaE(c){emp=c;try{localStorage.setItem('arquivo-tiny-emp',c)}catch{}F={};ord={};marc.clear();cacheX=[];fecha()}
 let destino='';
+async function importaUm(file,dest,sha){const nome=file.name.replace(/\.(zip|xlsx)$/i,'');anda('Abrindo '+file.name);await pausa();
+  try{sha??=await shaGit(file);if(TIRADOS.delete(sha))await gravaTirados();
+    const r=await importaGrupo(nome,/\.zip$/i.test(file.name)?await lerZip(file):[{nome:file.name,size:file.size,bytes:async()=>new Uint8Array(await file.arrayBuffer())}],dest,sha);
+    if(chave&&(r.ok||r.ja)&&!nuvem.some(x=>x.sha==sha)){try{await enviaGit(file,r,sha);r.msg+='. Enviado ao repositório online'}catch(e){r.msg+='. Não foi para o repositório online: '+e.message}}
+    return r}catch(e){return{nome,msg:'não foi carregado: '+e.message}}}
+/* ---------- repositório online (privado) ---------- */
+const REPO='sanbox-dashboard/backups-tiny';let chave='',nuvem=[],TIRADOS=new Set,estadoN='';
+const gravaTirados=()=>grava(reg0,'dados','tirados',[...TIRADOS]);
+async function shaGit(f){const h=new Uint8Array(await crypto.subtle.digest('SHA-1',await new Blob([`blob ${f.size}\0`,f]).arrayBuffer()));return[...h].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function git(cam,op={}){let r;try{r=await fetch(`https://api.github.com/repos/${REPO}${cam}`,{cache:'no-store',...op,headers:{Authorization:'Bearer '+chave,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...op.headers}})}catch{throw Error('sem conexão com o GitHub')}
+  if(r.ok)return r;throw Object.assign(Error({401:'a chave é inválida ou venceu',403:'a chave não tem permissão para isso',404:'a chave não dá acesso ao repositório backups-tiny'}[r.status]||'o GitHub respondeu com erro '+r.status),{st:r.status})}
+async function listaGit(){const j=await(await git('')).json();if(!j.private)throw Error('o repositório backups-tiny está público. Torne-o privado antes de usar, porque ele tem dados de clientes');
+  const t=await(await git('/git/trees/'+encodeURIComponent(j.default_branch)+'?recursive=1')).json();nuvem=t.tree.filter(x=>x.type=='blob'&&/\.(zip|xlsx)$/i.test(x.path))}
+async function enviaGit(file,r,sha){if(file.size>70e6)throw Error('o arquivo passa de 70 MB. Gere o backup em períodos menores');
+  anda(`Enviando ${file.name} ao repositório online`);const c=r.emp,pasta_=nuvem.map(x=>x.path.split('/')[0]).find(p=>p.startsWith(c))||pasta(`${c} ${EMP[c]?.uf||''}`),ex=file.name.match(/\.\w+$/)[0],n0=pasta(/^[0-9a-f-]{24,}\./i.test(file.name)?`${c} ${r.nome}`:file.name.slice(0,-ex.length));
+  let p,k=1;do{p=`${pasta_}/${n0}${k>1?` (${k})`:''}${ex.toLowerCase()}`;k++}while(nuvem.some(x=>x.path==p));
+  const b64=await new Promise((ok,no)=>{const l=new FileReader;l.onload=()=>ok(l.result.split(',')[1]);l.onerror=()=>no(l.error);l.readAsDataURL(file)});
+  await git('/contents/'+p.split('/').map(encodeURIComponent).join('/'),{method:'PUT',body:JSON.stringify({message:'Adiciona '+p.split('/')[1],content:b64})});nuvem.push({path:p,sha,size:file.size})}
+async function sincroniza(manual){ // baixa o que está no repositório e ainda não está neste navegador
+  if(!chave||ocupado)return;ocupado=true;const res=[];
+  try{anda('Verificando o repositório online');await listaGit();
+    const falta=nuvem.filter(x=>!TB.some(b=>b.sha==x.sha)&&!TIRADOS.has(x.sha)).sort((a,b)=>/xlsx$/i.test(a.path)-/xlsx$/i.test(b.path));
+    for(const[i,x]of falta.entries()){anda(`Baixando ${i+1} de ${falta.length}: ${x.path.split('/').pop()}`,i/falta.length);
+      const u=await(await git('/git/blobs/'+x.sha,{headers:{Accept:'application/vnd.github.raw+json'}})).blob();res.push(await importaUm(new File([u],x.path.split('/').pop()),cnpjNome(x.path.split('/')[0]),x.sha))}
+    estadoN=`Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, com ${nuvem.length} arquivo(s) no repositório.`;
+    if(res.length){if(!EMP[emp]&&emp!='*')trocaE(Object.keys(EMP).length>1?'*':Object.keys(EMP)[0]||'');await carrega()}
+  }catch(e){estadoN='Não sincronizou: '+e.message+'.'}
+  finally{ocupado=false;anda();if(res.length){ultimo=res;if(aba=='backups'&&!manual&&N.length)aba='notas'}pinta()}}
 async function importa(lista){ // lista: [{file,path}]
   if(ocupado||!lista.length)return;let dest=destino;if(dest=='outro'){dest=$('#outro').value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(!/^[0-9A-Z]{12}\d\d$/.test(dest)){alert('Digite o CNPJ completo, com 14 posições.');return}}ocupado=true;ultimo=null;const g=new Map,res=[];
   try{navigator.storage?.persist?.()}catch{}
   try{anda('Abrindo os arquivos');
-  for(const{file,path}of lista){
-    if(/\.zip$/i.test(path)){const nome=file.name.replace(/\.zip$/i,'');try{anda('Abrindo '+file.name);const z=await lerZip(file);res.push(await importaGrupo(nome,z,dest))}catch(e){res.push({nome,msg:'não foi carregado: '+e.message})}}
-    else{const p=path.split('/').slice(0,-1);while(p.length>1&&/^(nfes?|nf-?e|xmls?|notas?)$/i.test(p.at(-1)))p.pop();const k=p.join(' / ')||'Arquivos avulsos';if(!g.has(k))g.set(k,[]);g.get(k).push({nome:path,size:file.size,bytes:async()=>new Uint8Array(await file.arrayBuffer())})}}
-  for(const[k,a]of g)if(a.some(x=>/\.(xml|csv)$/i.test(x.nome)))res.push(await importaGrupo(k.split(' / ').pop(),a,dest));
-  if(!res.length)res.push({nome:'Seleção',msg:'nenhum ZIP, XML ou CSV encontrado'});
+  const ext=/\.(zip|xlsx)$/i,unicos=lista.filter(x=>ext.test(x.path)&&!x.file.name.startsWith('~$')).sort((a,b)=>/\.xlsx$/i.test(a.path)-/\.xlsx$/i.test(b.path));
+  for(const{file,path}of lista)if(!ext.test(path)){const p=path.split('/').slice(0,-1);while(p.length>1&&/^(nfes?|nf-?e|xmls?|notas?)$/i.test(p.at(-1)))p.pop();const k=p.join(' / ')||'Arquivos avulsos';if(!g.has(k))g.set(k,[]);g.get(k).push({nome:path,size:file.size,bytes:async()=>new Uint8Array(await file.arrayBuffer())})}
+  const pastas=[...g].filter(([,a])=>a.some(x=>/\.(xml|csv)$/i.test(x.nome)));
+  const umaPasta=async()=>{for(const[k,a]of pastas.splice(0))res.push({...await importaGrupo(k.split(' / ').pop(),a,dest),pasta:1})};
+  for(const x of unicos){if(/\.xlsx$/i.test(x.path))await umaPasta();res.push(await importaUm(x.file,dest||(x.path.includes('/')?cnpjNome(x.path.split('/').slice(0,-1).join('/')):'')))}
+  await umaPasta();
+  if(!res.length)res.push({nome:'Seleção',msg:'nenhum ZIP, Excel, XML ou CSV encontrado'});
+  if(chave&&res.some(r=>r.pasta&&r.ok))res.push({nome:'Repositório online',msg:'pastas extraídas ficam só neste computador. Para ir ao repositório, carregue o ZIP'});
   const es=[...new Set(res.map(r=>r.emp).filter(Boolean))];if(es.length)trocaE(es.length>1?'*':es[0]);destino='';await limpaVazias();await carrega()}catch(e){res.push({nome:'Importação',msg:'parou: '+e.message})}
   finally{ocupado=false;anda();ultimo=res;aba='backups';pinta()}}
 
@@ -239,8 +310,8 @@ async function carrega(){
     else{const t=T[v.tipo]??={cols:[],raw:[]};const m=v.cols.map(c=>{let i=t.cols.indexOf(c);if(i<0)i=t.cols.push(c)-1;return i}),igual=m.every((x,i)=>x==i);
       for(const r of v.rows){let c=r;if(!igual){c=[];m.forEach((x,i)=>c[x]=r[i])}t.raw.push({c,b:v.b})}}}
   for(const s of sobra)await apagaB(dbs.get(c),s)}
-  for(const b of B){const d=(datas[b.id]||[]).filter(Boolean).sort(),c=Math.floor(d.length*.005);b.de=d[c]||'';b.ate=d[d.length-1-c]||''}
-  B.sort((a,b)=>a.de<b.de?-1:a.de>b.de?1:0);const ordem=Object.fromEntries(B.map((b,i)=>[b.id,i]));
+  for(const b of B){const d=(datas[b.id]||[]).filter(Boolean).sort(),c=Math.floor(d.length*.005);if(d.length){b.de=d[c];b.ate=d[d.length-1-c]}b.de??='';b.ate??=''}
+  B.sort((a,b)=>a.de<b.de?-1:a.de>b.de?1:a.em<b.em?-1:1);const ordem=Object.fromEntries(B.map((b,i)=>[b.id,i]));
   const vis=new Set;for(const e of evs){const n=porK.get(e.k),c=e.k+e.tp+e.d+e.txt;if(n&&!vis.has(c)){vis.add(c);n.ev.push(e)}}
   for(const c of ativos)if(!EMP[c].nome){const n=N.find(n=>n.e[0]==c);if(n){EMP[c]={nome:n.e[1],uf:n.e[2]};await grava(reg0,'backups',c,EMP[c])}}
   const seq={};
@@ -249,14 +320,43 @@ async function carrega(){
     if(n.g!='terceiros')((seq[n.e[0]+'|'+n.s]??=[])).push(+n.n)}
   faltas=Object.entries(seq).map(([k,v])=>{v.sort((a,b)=>a-b);const f=[];for(let i=1;i<v.length;i++)if(v[i]-v[i-1]>1)f.push([v[i-1]+1,v[i]-1]);const[c,s]=k.split('|');return{c,s,q:v.length,de:v[0],ate:v.at(-1),f,tot:f.reduce((a,x)=>a+x[1]-x[0]+1,0)}}).sort((a,b)=>b.q-a.q);
   // junta linhas repetidas entre backups
-  for(const[tipo,t]of Object.entries(T)){t.raw.sort((a,b)=>ordem[a.b]-ordem[b.b]);t.rep=0;const id=t.cols.indexOf('ID');
-    if((tipo=='produtos'||tipo=='contatos')&&id>=0){const m=new Map;for(const r of t.raw){const a=m.get(r.c[id]);if(a){r.ant=[...(a.ant||[]),a];t.rep++}m.set(r.c[id],r)}t.todos=[...m.values()]}
+  for(const[tipo,t]of Object.entries(T)){t.raw.sort((a,b)=>ordem[a.b]-ordem[b.b]);t.rep=0;const rel=tipo=='relatorio_pedidos',id=t.cols.indexOf(rel?'Pedido no Tiny':'ID');
+    if((rel||tipo=='produtos'||tipo=='contatos')&&id>=0){const m=new Map;for(const r of t.raw){const k=r.c[id]?(rel?empB(r.b)+'|':'')+r.c[id]:r,a=m.get(k);if(a){r.ant=[...(a.ant||[]),a];t.rep++}m.set(k,r)}t.todos=[...m.values()]}
     else if(B.length<2)t.todos=t.raw;
     else{const visto=new Map,conta=new Map;let ba=null;t.todos=[];
       for(const r of t.raw){if(r.b!=ba){ba=r.b;for(const[k,q]of conta)visto.set(k,Math.max(q,visto.get(k)||0));conta.clear()}
         const k=r.c.join('\x1f'),q=(conta.get(k)||0)+1;conta.set(k,q);if(q<=(visto.get(k)||0))t.rep++;else t.todos.push(r)}}
-    t.dt=t.cols.findIndex(c=>/^data/i.test(c));if(tipo=='contatos'||tipo=='produtos')t.dt=-1;t.sit=t.cols.indexOf('Situação')}
-  anda()}
+    t.dt=t.cols.findIndex(c=>/^data/i.test(c));if(tipo=='contatos'||tipo=='produtos')t.dt=-1;t.sit=t.cols.indexOf('Situação');t.canal=t.cols.indexOf('Canal')}
+  liga();anda()}
+
+/* ---------- ligação entre pedido e nota ----------
+   O número da nota sozinho não basta: ele se repete entre séries. E o XML guarda o código do pedido
+   cortado em 15 caracteres e, no Magalu, sem o "LU-". */
+const empB=id=>TB.find(b=>b.id==id)?.emp||'';
+const cod=s=>norm(String(s||'')).trim().replace(/^[a-z ]+-(?=\d)/,'');const so=s=>s.replace(/[^a-z0-9]/g,'');
+const igN=(a,b)=>{a=norm(a||'').replace(/\s+/g,' ').trim();b=norm(b||'').replace(/\s+/g,' ').trim();return!!a&&(a==b||a.length>=40&&b.startsWith(a)||b.length>=40&&a.startsWith(b))};
+const dias=(a,b)=>(Date.parse(b)-Date.parse(a))/864e5;
+function liga(){
+  const nu=new Map,cc=new Map,c15=new Map,poe=(m,k,v)=>{const a=m.get(k);a?a.includes(v)||a.push(v):m.set(k,[v])},ids=Object.fromEntries(TB.map(b=>[b.id,b.emp]));
+  for(const n of N){n.pr=[];n.h=null;if(n.g=='terceiros')continue;const e=n.e[0]+'|';poe(nu,e+n.n,n);
+    for(const p of n.ped){const x=cod(p),l=so(x);if(l.length>=8)poe(cc,e+l,n);if(p.length==15&&!n.ped.some(q=>q!=p&&q.length>15&&q.startsWith(p)))poe(c15,e+x,n)}}
+  const casa1=(e,cods,nota,data,cli,val,doc)=>{const m=new Map,mesmo=n=>igN(cli,n.t[1])||!!doc&&doc==n.t[0],v=n=>val!=null&&Math.abs(val*100-n.v)<1.5;
+    for(const c of cods){const x=cod(c),l=so(x);if(l.length<8)continue;for(const n of cc.get(e+l)||[])m.set(n,1);if(x.length>15)for(const n of c15.get(e+x.slice(0,15))||[])if(mesmo(n)||v(n)||n.n==nota)m.set(n,1)}
+    if(nota)for(const n of nu.get(e+nota)||[]){const d=data?dias(data,n.d):0;if(d>=-5&&d<=90&&!m.has(n))m.set(n,mesmo(n)||v(n)?1:0)}
+    if([...m.values()].includes(1))for(const[n,q]of m)if(!q)m.delete(n);
+    return[...m].map(([n,ok])=>({n,ok}))};
+  const R=T.relatorio_pedidos,erp=new Map;
+  if(R){const c=n=>R.cols.indexOf(n),[a,b,p,x,k,nt,v]=['Data','Cliente','Pedido no Tiny','Pedido no e-commerce','Pedido no canal','Nº da nota','Valor total'].map(c);R.nt=nt;
+    for(const r of R.raw){const e=ids[r.b]+'|',l=casa1(e,[r.c[x],r.c[k]],r.c[nt],iso(r.c[a]),r.c[b],nBR(r.c[v]));if(l.length)r.nf=l}
+    for(const r of R.todos){erp.set(ids[r.b]+'|'+r.c[p],r);for(const l of r.nf||[])l.n.pr.push(['relatorio_pedidos',r,l.ok])}}
+  const P=T.pedidos_venda;
+  if(P){const[a,b,p,x,d]=['Data','Nome do contato','Número do pedido','Número da ordem de compra','CPF/CNPJ'].map(n=>P.cols.indexOf(n));
+    for(const r of P.raw){const e=ids[r.b]+'|',o=erp.get(e+r.c[p]),l=casa1(e,[r.c[x]],'',iso(r.c[a]),r.c[b],null,dig(r.c[d]));
+      if(o&&igN(o.c[R.cols.indexOf('Cliente')],r.c[b]))for(const y of o.nf||[])if(!l.some(z=>z.n==y.n))l.push(y);
+      if(!l.length)for(const n of porDoc(e,r.c[p],dig(r.c[d]),nu,N))l.push({n,ok:1});if(l.length)r.nf=l}
+    for(const r of P.todos)for(const l of r.nf||[])l.n.pr.push(['pedidos_venda',r,l.ok])}}
+let mapaCurto=null;
+function porDoc(e,ped,doc,nu,N){if(mapaCurto?.N!=N){const m=new Map;for(const n of N)if(n.g!='terceiros')for(const p of n.ped)if(p.length<8){const k=n.e[0]+'|'+p+'|'+n.t[0];m.set(k,[...(m.get(k)||[]),n])}mapaCurto={N,m}}return doc&&mapaCurto.m.get(e+ped+'|'+doc)||[]}
 
 /* ---------- pesquisa ---------- */
 function palha(cs){let o=' ';for(let c of cs){if(!c)continue;c=String(c);if(/^https?:/.test(c))continue;
@@ -264,7 +364,7 @@ function palha(cs){let o=' ';for(let c of cs){if(!c)continue;c=String(c);if(/^ht
   const x=norm(c);o+=x+' ';if(/[^a-z0-9]|^0/.test(x)){for(const p of x.split(/[^a-z0-9]+/))if(p)o+=(/^0+\d+$/.test(p)?p.replace(/^0+/,'')+' ':'')+p+' ';
     if(/^[\d.,\-\/() ]+$/.test(x)){if(/,\d+$/.test(x))o+=x.replace(/\./g,'')+' ';else{const d=dig(x);if(d.length>7)o+=d+' '}}}}
   return o}
-const hN=n=>n.h??=palha([n.k,n.n,...n.e,...n.t,fdoc(n.t[0]),fdoc(n.e[0]),dbr(n.d),din(n.v/100),n.nat,...n.ped,...n.it.flat()]), hR=r=>r.h??=palha(r.c);
+const hN=n=>n.h??=palha([n.k,n.n,...n.e,...n.t,fdoc(n.t[0]),fdoc(n.e[0]),dbr(n.d),din(n.v/100),n.nat,...n.ped,...new Set((n.pr||[]).filter(x=>x[2]).flatMap(([t,r])=>(t=='relatorio_pedidos'?['Pedido no Tiny','Pedido no e-commerce','Pedido no canal']:['Número do pedido','Número da ordem de compra']).map(c=>r.c[T[t].cols.indexOf(c)]))),...n.it.flat()]), hR=r=>r.h??=palha(r.c);
 let q='',termos=[],folga=false;
 function prepara(){let s=norm(q).trim();if(/^[\d\s.\-\/]+$/.test(s)&&dig(s).length==44)s=dig(s);termos=s.split(/\s+/).filter(Boolean)}
 const casa=h=>termos.every(t=>/^\d{1,9}$/.test(t)&&!folga?h.includes(' '+t+' '):h.includes(t)||(/^[\d.\-\/]{8,}$/.test(t)&&!/^\d\d\/\d\d\/\d{4}$/.test(t)&&h.includes(dig(t))));
@@ -281,7 +381,7 @@ function menu(){
   const ks=Object.keys(T).sort((a,b)=>{const o=Object.keys(NOMES),x=o.indexOf(a),y=o.indexOf(b);return(x<0?99:x)-(y<0?99:y)});
   const es=Object.keys(EMP);$('#emp').hidden=!es.length;$('#emp').innerHTML=es.map(c=>`<option value="${esc(c)}" ${c==emp?'selected':''}>${esc(nomeE(c))}</option>`).join('')+(es.length>1?`<option value="*" ${emp=='*'?'selected':''}>Todas as empresas</option>`:'');
   $('#nav').innerHTML=(B.length?it('notas','Notas fiscais',conta.notas)+ks.map(k=>it(k,nomeT(k),conta[k])).join('')+'<hr>':'')+it('backups','Backups',TB.length)+(N.length?it('conf','Conferência'):'')}
-const bot='<div><button class="p" data-imp="fPasta">Escolher pasta dos backups</button><button class="p" data-imp="fZip">Escolher arquivos ZIP</button></div>';
+const bot='<div><button class="p" data-imp="fPasta">Escolher pasta dos backups</button><button class="p" data-imp="fZip">Escolher arquivos ZIP ou Excel</button></div>';
 const opc=(vals,at,todos)=>`<option value="">${todos}</option>`+vals.map(v=>{const[a,b]=Array.isArray(v)?v:[v,v];return`<option value="${esc(a)}" ${a==at?'selected':''}>${esc(b)}</option>`}).join('');
 const nomeB=id=>TB.find(b=>b.id==id)?.nome||'';
 const sel=(k,rot,vals,todos='Todos')=>`<label>${rot}<select data-f="${k}">${opc(vals,f()[k],todos)}</select></label>`;
@@ -310,27 +410,30 @@ function tela(){
     return}
   const t=T[aba],x=f();if(!t){aba='notas';return tela()}
   const src=x.b?t.raw.filter(r=>r.b==x.b):t.todos;
-  atual=src.filter(r=>(!termos.length||casa(hR(r)))&&(!x.sit||r.c[t.sit]==x.sit)&&(!(x.de||x.ate)||(d=>d&&(!x.de||d>=x.de)&&(!x.ate||d<=x.ate))(iso(r.c[t.dt]))));
+  atual=src.filter(r=>(!termos.length||casa(hR(r)))&&(!x.sit||r.c[t.sit]==x.sit)&&(!x.canal||r.c[t.canal]==x.canal)&&(!x.nota||(r.nf?'sim':r.c[t.nt]?'fora':'sem')==x.nota)&&(!(x.de||x.ate)||(d=>d&&(!x.de||d>=x.de)&&(!x.ate||d<=x.ate))(iso(r.c[t.dt]))));
   const o=ord[aba];if(o){const c=o[0],v=r=>{const s=r.c[c]||'';return iso(s)||(nBR(s)??s.toLowerCase())};atual.sort((a,b)=>{const p=v(a),s=v(b);if(typeof p!=typeof s)return typeof p=='number'?-o[1]:o[1];return(p<s?-1:p>s?1:0)*o[1]})}
   const pre=(COLS[aba]||t.cols.slice(0,9)).map(c=>t.cols.indexOf(c)).filter(i=>i>=0),cols=verTudo||!pre.length?t.cols.map((_,i)=>i):pre;
-  const nums=new Set(cols.filter(c=>/valor|preço|saldo|quantidade|estoque|recebido$|^pago$|taxas/i.test(t.cols[c])));
-  m.innerHTML=`<h1>${esc(nomeT(aba))}</h1><div class="barra">${t.dt>=0?datas():''}${t.sit>=0?sel('sit','Situação',uni(t.raw.map(r=>r.c[t.sit])),'Todas'):''}${B.length>1?sel('b','Backup',B.map(b=>[b.id,b.nome])):''}<button data-limpa>Limpar filtros</button><button data-vt aria-pressed="${verTudo}">${verTudo?'Mostrar só as colunas principais':`Mostrar as ${t.cols.length} colunas`}</button></div>
+  const ln=aba=='relatorio_pedidos'||aba=='pedidos_venda';
+  const nums=new Set(cols.filter(c=>/^valor|preço|saldo|quantidade|estoque|recebido$|^pago$|taxas/i.test(t.cols[c])));
+  m.innerHTML=`<h1>${esc(nomeT(aba))}</h1><div class="barra">${t.dt>=0?datas():''}${t.sit>=0?sel('sit','Situação',uni(t.raw.map(r=>r.c[t.sit])),'Todas'):''}${t.canal>=0?sel('canal','Canal',uni(t.raw.map(r=>r.c[t.canal]))):''}${aba=='relatorio_pedidos'?sel('nota','Nota fiscal',[['sim','Encontrada no arquivo'],['fora','Tem número, mas a nota não foi carregada'],['sem','Sem número de nota']],'Todos os pedidos'):''}${B.length>1?sel('b','Backup',B.map(b=>[b.id,b.nome])):''}<button data-limpa>Limpar filtros</button><button data-vt aria-pressed="${verTudo}">${verTudo?'Mostrar só as colunas principais':`Mostrar as ${t.cols.length} colunas`}</button></div>
   <div class="resumo"><span><b>${num(atual.length)}</b> linhas${t.dt>=0&&(x.de||x.ate)?`, período pela coluna ${esc(t.cols[t.dt])}`:''}${t.rep&&!x.b?`. ${num(t.rep)} repetidas entre backups foram juntadas`:''}</span><span class="fim"><button data-xls ${atual.length?'':'disabled'}>Exportar para Excel</button></span></div>
-  ${atual.length?`<div class="tab"><table><thead><tr>${cols.map(c=>`<th class="${nums.has(c)?'r':''}"><button data-ord="${c}">${esc(t.cols[c])}${o&&o[0]==c?(o[1]>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${atual.slice(pg*100,pg*100+100).map((r,i)=>`<tr class="a" data-r="${pg*100+i}">${cols.map((c,j)=>{const s=r.c[c]||'',z=(s.length>80?semHtml(s):s).slice(0,160);return`<td class="${nums.has(c)?'r':''}" title="${esc(z)}">${j?esc(z):`<button class="lig">${esc(z)||'Abrir'}</button>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${pags()}`:vazio()}`}
+  ${atual.length?`<div class="tab"><table><thead><tr>${cols.map(c=>`<th class="${nums.has(c)?'r':''}"><button data-ord="${c}">${esc(t.cols[c])}${o&&o[0]==c?(o[1]>0?' ▲':' ▼'):''}</button></th>`).join('')}${ln?'<th class="t">Nota fiscal</th>':''}</tr></thead><tbody>${atual.slice(pg*100,pg*100+100).map((r,i)=>`<tr class="a" data-r="${pg*100+i}">${cols.map((c,j)=>{const s=r.c[c]||'',z=(s.length>80?semHtml(s):s).slice(0,160);return`<td class="${nums.has(c)?'r':''}" title="${esc(z)}">${j?esc(z):`<button class="lig">${esc(z)||'Abrir'}</button>`}</td>`}).join('')}${ln?`<td>${(r.nf||[]).map(l=>`<button class="lig" data-nota="${esc(l.n.k)}">Nº ${esc(l.n.n)}, ${GR[l.n.g].toLowerCase()}${l.ok?'':' (conferir)'}</button>`).join('<br>')||`<span class="fraco">${t.nt>=0&&r.c[t.nt]?'Não carregada':''}</span>`}</td>`:''}</tr>`).join('')}</tbody></table></div>${pags()}`:vazio()}`}
 const vazio=()=>{const o=Object.keys(conta).filter(k=>k!=aba&&conta[k]);return`<p>${termos.length||Object.values(f()).some(Boolean)?'Nada encontrado com essa pesquisa e esses filtros.':'Os backups carregados não têm registros aqui.'}${termos.length&&o.length?' A pesquisa tem resultados em: '+o.map(k=>`<button class="lig" data-aba="${esc(k)}">${esc(k=='notas'?'Notas fiscais':nomeT(k))} (${num(conta[k])})</button>`).join(', ')+'.':''}</p>`};
 const pags=()=>atual.length>100?`<div class="pag"><button data-pg="-1" ${pg?'':'disabled'}>Anterior</button><span>${num(pg*100+1)} a ${num(Math.min(atual.length,pg*100+100))} de ${num(atual.length)}</span><button data-pg="1" ${pg*100+100<atual.length?'':'disabled'}>Próxima</button></div>`:'';
 function telaB(){
   return`<h1>Backups</h1>${ultimo?`<div class="aviso">${ultimo.map(r=>`<div><b>${esc(r.nome)}</b>: ${esc(r.msg)}${r.ruins?`. ${r.ruins} arquivo(s) com aviso, veja abaixo`:''}</div>`).join('')}</div>`:''}
-  <div class="soltar" id="soltar"><p style="margin-top:0">Escolha a pasta onde ficam os backups do Tiny. Ela pode ter vários ZIPs ou várias pastas já extraídas; cada um entra como um backup separado. Também dá para arrastar para cá.</p><p><label>Guardar em <select id="dest"><option value="">Empresa identificada pelo CNPJ das notas</option>${Object.keys(EMP).map(c=>`<option value="${esc(c)}" ${destino==c?'selected':''}>${esc(nomeE(c))}</option>`).join('')}<option value="outro" ${destino=='outro'?'selected':''}>Outro CNPJ</option></select></label> <input id="outro" placeholder="CNPJ" aria-label="CNPJ da empresa" ${destino=='outro'?'':'hidden'}></p>${bot}</div>
-  <p class="fraco">Cada CNPJ tem um banco de dados separado. Os dados ficam guardados neste navegador, neste computador, e nada é enviado pela internet. Guarde os ZIPs originais: se você limpar os dados do navegador, basta carregá-los de novo.</p>
-  ${Object.keys(EMP).map(c=>{const B=TB.filter(b=>b.emp==c);return`<h2>${esc(nomeE(c))}</h2><div class="tab"><table><thead><tr><th class="t">Nome</th><th class="t">Maior parte das notas</th><th class="t r">Notas</th><th class="t r">Linhas de planilha</th><th class="t">Avisos</th><th class="t"></th></tr></thead><tbody>${B.map(b=>`<tr><td><input data-nome="${b.id}" value="${esc(b.nome)}" aria-label="Nome do backup" size="34"></td><td>${b.de?dbr(b.de)+' a '+dbr(b.ate):b.notas?'':'Sem notas'}</td><td class="r">${num(b.notas)}</td><td class="r">${num(b.plan.reduce((a,p)=>a+p[1],0))}</td><td style="white-space:normal">${b.ruins.length?`<details><summary>${b.ruins.length}</summary>${b.ruins.slice(0,200).map(r=>`<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('')}</details>`:'Nenhum'}</td><td><button data-rem="${b.id}">Remover</button></td></tr>`).join('')}</tbody></table></div>`}).join('')}`}
+  <div class="soltar" id="soltar"><p style="margin-top:0">Escolha a pasta onde ficam os backups do Tiny. Ela pode ter vários ZIPs, pastas já extraídas e o relatório de pedidos em Excel, que liga cada pedido à nota dele. Também dá para arrastar para cá.</p><p><label>Guardar em <select id="dest"><option value="">Identificar a empresa automaticamente</option>${Object.keys(EMP).map(c=>`<option value="${esc(c)}" ${destino==c?'selected':''}>${esc(nomeE(c))}</option>`).join('')}<option value="outro" ${destino=='outro'?'selected':''}>Outro CNPJ</option></select></label> <input id="outro" placeholder="CNPJ" aria-label="CNPJ da empresa" ${destino=='outro'?'':'hidden'}></p>${bot}</div>
+  <p class="fraco">Cada CNPJ tem um banco de dados separado. Os dados ficam guardados neste navegador, para abrir rápido. ${chave?'O que você carregar aqui também vai para o repositório online.':'Sem o repositório online, nada sai deste computador.'}</p>
+  <h2>Repositório online</h2>${chave?`<p>Conectado ao backups-tiny, que é privado. ${esc(estadoN)}</p><p><button data-sinc>Sincronizar agora</button> <button data-desc>Desconectar este computador</button></p>`:`<p>Conecte uma vez em cada computador. Depois, o que você carregar em um aparece nos outros. É preciso uma chave de acesso do GitHub só para o repositório backups-tiny.</p><form id="fCh" class="barra"><label>Chave de acesso<input type="password" id="ch" autocomplete="off" size="40" placeholder="github_pat_"></label><button class="p">Conectar</button><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Criar chave no GitHub</a></form>${estadoN?`<p class="canc">${esc(estadoN)}</p>`:''}`}
+  ${Object.keys(EMP).map(c=>{const B=TB.filter(b=>b.emp==c);return`<h2>${esc(nomeE(c))}</h2><div class="tab"><table><thead><tr><th class="t">Nome</th><th class="t">Período</th><th class="t r">Notas</th><th class="t r">Linhas de planilha</th><th class="t">Avisos</th><th class="t"></th></tr></thead><tbody>${B.map(b=>`<tr><td><input data-nome="${b.id}" value="${esc(b.nome)}" aria-label="Nome do backup" size="34"></td><td>${b.de?dbr(b.de)+' a '+dbr(b.ate):'Sem datas'}</td><td class="r">${num(b.notas)}</td><td class="r">${num(b.plan.reduce((a,p)=>a+p[1],0))}</td><td style="white-space:normal">${b.ruins.length?`<details><summary>${b.ruins.length}</summary>${b.ruins.slice(0,200).map(r=>`<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('')}</details>`:'Nenhum'}</td><td><button data-rem="${b.id}">Remover</button></td></tr>`).join('')}</tbody></table></div>`}).join('')}`}
 function telaC(){
   return`<h1>Conferência da numeração</h1><p>Números que faltam entre a primeira e a última nota de cada série própria. Uma falta pode ser número inutilizado, nota de um período ainda não carregado ou nota que não veio no backup.</p><div class="tab"><table><thead><tr><th class="t">CNPJ emitente</th><th class="t">Série</th><th class="t">Do número</th><th class="t">Ao número</th><th class="t r">Notas</th><th class="t r">Faltando</th><th class="t">Quais</th></tr></thead><tbody>${faltas.map(x=>`<tr><td>${fdoc(x.c)}</td><td>${esc(x.s)}</td><td>${x.de}</td><td>${x.ate}</td><td class="r">${num(x.q)}</td><td class="r">${num(x.tot)}</td><td style="white-space:normal">${x.f.slice(0,60).map(([a,b])=>a==b?a:`${a} a ${b}`).join(', ')||'Sequência completa'}${x.f.length>60?` e mais ${num(x.f.length-60)} intervalos`:''}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* ---------- detalhe ---------- */
 let cacheX=[];
 async function lerXml(r){const[k,i]=r.x;let c=cacheX.find(x=>x[0]==k);if(!c){c=[k,JSON.parse(new TextDecoder().decode(await passa(await pega(dbs.get(TB.find(b=>b.id==k.split('|')[0]).emp),'xml',k),DecompressionStream,'gzip')))];cacheX.unshift(c);cacheX.length=Math.min(cacheX.length,4)}return c[1][i]}
-const pedidosDe=n=>{const t=T.pedidos_venda;if(!t||!n.ped.length||n.g=='terceiros')return[];const a=t.cols.indexOf('Número da ordem de compra'),b=t.cols.indexOf('Número do pedido'),d=t.cols.indexOf('CPF/CNPJ');return t.todos.filter(r=>n.ped.some(p=>r.c[a]==p||(r.c[b]==p&&dig(r.c[d])==n.t[0])))};
+let LK=[];
+const lkPed=(t,r)=>{const v=c=>esc(r.c[T[t].cols.indexOf(c)]||'');LK.push([t,r]);return`<button class="lig" data-ped="${LK.length-1}">${t=='relatorio_pedidos'?`Pedido ${v('Pedido no Tiny')}, ${v('Canal')} ${v('Pedido no e-commerce')}, ${v('Data')}, ${v('Cliente')}, R$ ${v('Valor total')}, ${v('Situação')}`:`Pedido ${v('Número do pedido')} com itens e endereço, ${v('Situação')}`}</button>`};
 let foco=null,aberto=null;
 function lado(ac,h){if($('#lado').hidden)foco=document.activeElement;$('#acoes').innerHTML=ac+'<button class="fechar" data-fecha>Fechar</button>';$('#folha').innerHTML=h;$('#lado').hidden=false;$('#folha').scrollTop=0;$('#folha').focus()}
 function fecha(){$('#lado').hidden=true;foco?.isConnected&&foco.focus()}
@@ -339,7 +442,7 @@ async function abreNota(k){
   const c=(rot,v,s='')=>`<div class="c ${s}"><small>${rot}</small>${esc(v)||'&nbsp;'}</div>`,vl=(e,p)=>din(parseFloat(tv(e,p)||0)),qt=(s)=>parseFloat(s||0).toLocaleString('pt-BR',{maximumFractionDigits:10});
   const end=(e)=>e?[tv(e,'xLgr'),tv(e,'nro'),tv(e,'xCpl'),tv(e,'xBairro'),`${tv(e,'xMun')} ${tv(e,'UF')}`,tv(e,'CEP')&&'CEP '+tv(e,'CEP')].filter(Boolean).join(', '):'';
   const imp=(d,g,t)=>{const a=fi(d,'imposto/'+g);if(!a)return'';const x=[...a.getElementsByTagName('*')].find(y=>y.localName==t);return x?din(+x.textContent):''};
-  const canc=n.ev.filter(e=>/^11011[12]$/.test(e.tp)&&e.ok),cc=n.ev.filter(e=>!canc.includes(e)),refs=fs(fi(i,'ide'),'NFref').map(x=>tv(x,'refNFe')).filter(Boolean),peds=pedidosDe(n),dups=fs(fi(i,'cobr'),'dup'),pgs=fs(fi(i,'pag'),'detPag');
+  const canc=n.ev.filter(e=>/^11011[12]$/.test(e.tp)&&e.ok),cc=n.ev.filter(e=>!canc.includes(e)),refs=fs(fi(i,'ide'),'NFref').map(x=>tv(x,'refNFe')).filter(Boolean),peds=(n.pr||[]),dups=fs(fi(i,'cobr'),'dup'),pgs=fs(fi(i,'pag'),'detPag');
   lado(`<button class="p" data-bx>Baixar XML</button><button data-pr>Imprimir ou salvar em PDF</button><button data-cp>Copiar chave</button>`,`<div class="doc">
   ${canc.map(e=>`<div class="carimbo">Cancelada em ${dbr(e.d)}<small>${esc(e.txt)}</small></div>`).join('')}
   <div class="quadro">${c('NF-e',`Nº ${n.n}, série ${n.s}`)}${c('Tipo',`${GR[n.g]}, ${FIN[n.fin]||''}`)}${c('Emissão',dbr(n.d)+' '+tv(i,'ide/dhEmi').slice(11,16))}${c('Situação',n.sit)}
@@ -352,14 +455,12 @@ async function abreNota(k){
   ${tv(i,'infAdic/infCpl')||tv(i,'infAdic/infAdFisco')?`<h3>Informações complementares</h3><div class="pre">${esc(semHtml([tv(i,'infAdic/infAdFisco'),tv(i,'infAdic/infCpl')].filter(Boolean).join('\n')))}</div>`:''}
   ${cc.length?`<h3>Eventos</h3>${cc.map(e=>`<div class="pre">${dbr(e.d)}: ${esc(e.desc)}${e.ok?'':' (não registrado)'}. ${esc(e.txt)}</div>`).join('')}`:''}
   ${refs.length?`<h3>Notas referenciadas</h3>${refs.map(x=>{const y=porK.get(x);return y?`<div><button class="lig" data-nota="${esc(x)}">Nº ${esc(y.n)}, ${esc(y.t[1])}, ${dbr(y.d)}</button></div>`:`<div>${esc(x)} (fora dos backups carregados)</div>`}).join('')}`:''}
-  ${n.ped.length?`<h3>Pedido</h3>${peds.length?peds.map(p=>`<div><button class="lig" data-ped="${T.pedidos_venda.todos.indexOf(p)}">Pedido ${esc(p.c[T.pedidos_venda.cols.indexOf('Número do pedido')])}, ${esc(p.c[T.pedidos_venda.cols.indexOf('Situação')])}, ordem ${esc(p.c[T.pedidos_venda.cols.indexOf('Número da ordem de compra')])}</button></div>`).join(''):`<div>Número informado na nota: ${esc(n.ped.join(', '))}</div>`}`:''}
+  ${n.ped.length||peds.length?`<h3>Pedido</h3>${peds.length?(LK=[],peds.map(([t,p,ok])=>`<div>${lkPed(t,p)}${ok?'':' <span class="canc">conferir: só o número da nota e a data coincidem</span>'}</div>`).join('')):`<div>Número informado na nota: ${esc(n.ped.join(', '))}</div>`}`:''}
   <p class="fraco" style="margin-bottom:0">Espelho para consulta gerado do XML. Não substitui o DANFE. Backup: ${esc(n.b.map(nomeB).join(', '))}</p></div>`)}
 function abreLinha(tipo,r){aberto=null;const t=T[tipo];let ex='';
-  if(tipo=='pedidos_venda'){const ns=N.filter(n=>n.ped.length&&n.g!='terceiros'&&pedCasa(n,r,t));ex=`<h3>Notas deste pedido</h3>${ns.map(n=>`<div><button class="lig" data-nota="${esc(n.k)}">Nº ${esc(n.n)}, série ${esc(n.s)}, ${dbr(n.d)}, ${GR[n.g]}, R$ ${din(n.v/100)}, ${n.sit}</button></div>`).join('')||'Nenhuma nota encontrada pelo número do pedido.'}`}
+  if(tipo=='pedidos_venda'||tipo=='relatorio_pedidos'){const nr=t.nt>=0?r.c[t.nt]:'';ex=`<h3>Nota fiscal deste pedido</h3>${(r.nf||[]).map(({n,ok})=>`<div><button class="lig" data-nota="${esc(n.k)}">Nº ${esc(n.n)}, série ${esc(n.s)}, ${dbr(n.d)}, ${GR[n.g]}, ${esc(n.t[1])}, R$ ${din(n.v/100)}, ${n.sit}</button>${ok?'':' <span class="canc">conferir: só o número e a data coincidem</span>'}</div>`).join('')||(nr?`O relatório informa a nota nº ${esc(nr)}, mas ela não está nos backups carregados.`:'Nenhuma nota encontrada para este pedido.')}`}
   const val=(c,s)=>/^https?:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noreferrer noopener">${esc(s)}</a>`:`<span class="pre">${esc(/<\w+[^>]*>/.test(s)?semHtml(s):s)}</span>`;
   lado('<button data-pr>Imprimir ou salvar em PDF</button>',`<div class="doc"><h3 style="margin-top:0;font-size:18px">${esc(nomeT(tipo))}</h3><dl>${t.cols.map((c,i)=>r.c[i]?`<dt>${esc(c)}</dt><dd>${val(c,r.c[i])}</dd>`:'').join('')}<dt>Backup</dt><dd>${esc(nomeB(r.b))}</dd></dl>${ex}${r.ant?`<h3>Em backups anteriores</h3>${r.ant.map(a=>{const d=t.cols.map((c,i)=>(a.c[i]||'')!=(r.c[i]||'')?`${esc(c)}: ${esc(semHtml(a.c[i]||'vazio').slice(0,120))}`:'').filter(Boolean);return`<div><b>${esc(nomeB(a.b))}</b>: ${d.join('; ')||'igual'}</div>`}).join('')}`:''}</div>`)}
-const pedCasa=(n,r,t)=>{const a=r.c[t.cols.indexOf('Número da ordem de compra')],b=r.c[t.cols.indexOf('Número do pedido')],d=dig(r.c[t.cols.indexOf('CPF/CNPJ')]);return n.ped.some(p=>p==a||(p==b&&d==n.t[0]))};
-
 /* ---------- exportar ---------- */
 const xe=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').slice(0,32000).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 async function excel(nome,cab,linhas){
@@ -375,7 +476,7 @@ async function excel(nome,cab,linhas){
   await z.add('xl/styles.xml',H+`<styleSheet xmlns="${R}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf numFmtId="14" applyNumberFormat="1"/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   await z.add('xl/worksheets/sheet1.xml',new Uint8Array(await new Blob(p).arrayBuffer()));
   baixa(z.blob('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),nome+'.xlsx')}
-const linhasNota=l=>[['Número','Série','Emissão','Tipo','Finalidade','Situação','CNPJ emitente','Emitente','UF emitente','CNPJ/CPF destinatário','Destinatário','Município','UF','Natureza','Valor','Pedido','SKUs','Chave','Backup'],l.map(n=>[n.n,n.s,dbr(n.d),GR[n.g],FIN[n.fin]||n.fin,n.sit,fdoc(n.e[0]),n.e[1],n.e[2],fdoc(n.t[0]),n.t[1],n.t[3],n.t[2],n.nat,n.v/100,n.ped.join(', '),n.it.map(x=>x[0]).join(', '),n.k,n.b.map(nomeB).join(', ')])];
+const linhasNota=l=>[['Número','Série','Emissão','Tipo','Finalidade','Situação','CNPJ emitente','Emitente','UF emitente','CNPJ/CPF destinatário','Destinatário','Município','UF','Natureza','Valor','Pedido','Pedido no Tiny','Canal','SKUs','Chave','Backup'],l.map(n=>[n.n,n.s,dbr(n.d),GR[n.g],FIN[n.fin]||n.fin,n.sit,fdoc(n.e[0]),n.e[1],n.e[2],fdoc(n.t[0]),n.t[1],n.t[3],n.t[2],n.nat,n.v/100,n.ped.join(', '),...['Pedido no Tiny','Canal'].map(c=>[...new Set(n.pr.filter(x=>x[2]&&x[0]=='relatorio_pedidos').map(x=>x[1].c[T.relatorio_pedidos.cols.indexOf(c)]))].join(', ')),n.it.map(x=>x[0]).join(', '),n.k,n.b.map(nomeB).join(', ')])];
 async function guarda(fn){if(ocupado)return;ocupado=true;try{await fn()}catch(e){alert('Não deu para concluir: '+e.message)}finally{ocupado=false;anda()}}
 const pasta=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60).replace(/[. ]+$/,'')||'Sem nome';
 function dlgSep(){const l=atual.filter(n=>marc.has(n.k)),a=l.length?l:atual;
@@ -401,14 +502,16 @@ document.addEventListener('click',async e=>{
   if(x=g('[data-ord]')){const k=aba=='notas'?x.dataset.ord:+x.dataset.ord,o=ord[aba]||(aba=='notas'?['d',-1]:null);ord[aba]=[k,o&&o[0]==k?-o[1]:1];pg=0;return tela()}
   if(x=g('[data-pg]')){pg+=+x.dataset.pg;tela();$('#main').scrollTop=0;return}
   if(g('[data-sep]'))return dlgSep();
-  if(g('[data-xls]'))return guarda(async()=>{anda('Gerando a planilha');await pausa();if(atual.length>1048000)throw Error('passa do limite de linhas do Excel; use os filtros');if(aba=='notas'){const l=atual.filter(n=>marc.has(n.k));await excel('Notas fiscais',...linhasNota(l.length?l:atual))}else await excel(nomeT(aba),[...T[aba].cols,'Backup'],atual.map(r=>[...T[aba].cols.map((_,i)=>r.c[i]),nomeB(r.b)]))});
+  if(g('[data-xls]'))return guarda(async()=>{anda('Gerando a planilha');await pausa();if(atual.length>1048000)throw Error('passa do limite de linhas do Excel; use os filtros');if(aba=='notas'){const l=atual.filter(n=>marc.has(n.k));await excel('Notas fiscais',...linhasNota(l.length?l:atual))}else {const t=T[aba],ln=aba=='relatorio_pedidos'||aba=='pedidos_venda',txt=new Set(['Pedido no Tiny','Nº da nota']);await excel(nomeT(aba),[...t.cols,...(ln?['Chave da nota']:[]),'Backup'],atual.map(r=>[...t.cols.map((_,i)=>r.c[i]),...(ln?[(r.nf||[]).filter(l=>l.ok).map(l=>l.n.k).join(', ')]:[]),nomeB(r.b)]))}});
   if(g('[data-fecha]'))return fecha();
+  if(g('[data-sinc]')){TIRADOS.clear();await gravaTirados();return sincroniza(1)}
+  if(g('[data-desc]')){if(ocupado)return;chave='';estadoN='';nuvem=[];await tx(reg0,'dados','readwrite',t=>t.objectStore('dados').delete('chave'));return tela()}
   if(g('[data-pr]'))return print();
   if(g('[data-bx]'))return baixa(new Blob([await lerXml(aberto)],{type:'application/xml'}),aberto.f);
   if(x=g('[data-cp]')){try{await navigator.clipboard.writeText(aberto.k);x.textContent='Chave copiada'}catch{prompt('Copie a chave:',aberto.k)}return}
   if(x=g('[data-nota]'))return abreNota(x.dataset.nota);
-  if(x=g('[data-ped]'))return abreLinha('pedidos_venda',T.pedidos_venda.todos[x.dataset.ped]);
-  if(x=g('[data-rem]')){const b=TB.find(b=>b.id==x.dataset.rem);if(!ocupado&&confirm(`Remover “${b.nome}” deste leitor? O ZIP ou a pasta original não é alterado.`))guarda(async()=>{await apagaB(dbs.get(b.emp),b.id);TB=TB.filter(x=>x!=b);await limpaVazias();cacheX=[];marc.clear();ultimo=null;await carrega();pinta()});return}
+  if(x=g('[data-ped]'))return abreLinha(...LK[x.dataset.ped]);
+  if(x=g('[data-rem]')){const b=TB.find(b=>b.id==x.dataset.rem);if(!ocupado&&confirm(`Remover “${b.nome}” deste leitor? O arquivo original não é alterado${b.sha&&chave?' e continua no repositório online':''}.`))guarda(async()=>{if(b.sha){TIRADOS.add(b.sha);await gravaTirados()}await apagaB(dbs.get(b.emp),b.id);TB=TB.filter(x=>x!=b);await limpaVazias();cacheX=[];marc.clear();ultimo=null;await carrega();pinta()});return}
   if((x=g('tr[data-k]'))&&!g('td:first-child')){document.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));x.classList.add('sel');return abreNota(x.dataset.k)}
   if(x=g('tr[data-r]'))return abreLinha(aba,atual[x.dataset.r]);
 });
@@ -418,11 +521,12 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.f){if(t.type=='date'&&t.value&&t.value<'1990')return;f()[t.dataset.f]=t.value;pg=0;tela();$(`[data-f="${t.dataset.f}"]`)?.focus();return}
   if(t.dataset.nome){const b=TB.find(b=>b.id==t.dataset.nome),d=dbs.get(b.emp),v=t.value.trim();if(!v){t.value=b.nome;return}b.nome=v;const r=await pega(d,'backups',b.id);r.nome=v;await grava(d,'backups',b.id,r);return}
   if(t.id=='fPasta'||t.id=='fZip'){const l=[...t.files].map(file=>({file,path:file.webkitRelativePath||file.name}));t.value='';importa(l)}});
+document.addEventListener('submit',async e=>{if(e.target.id!='fCh')return;e.preventDefault();if(ocupado)return;const v=$('#ch').value.trim();if(!v)return;chave=v;anda('Conectando');try{await listaGit();await grava(reg0,'dados','chave',v);anda();await sincroniza(1)}catch(x){chave='';estadoN='Não conectou: '+x.message+'.';anda();tela()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#lado').hidden&&!$('#dlg').open)fecha();if(e.key=='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
 document.addEventListener('dragover',e=>{e.preventDefault();$('#soltar')?.classList.add('em')});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#soltar')?.classList.remove('em')});
 document.addEventListener('drop',async e=>{e.preventDefault();$('#soltar')?.classList.remove('em');const en=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry?.()).filter(Boolean),o=[];
   const and=async(x,p)=>{if(x.isFile)o.push({file:await new Promise((a,b)=>x.file(a,b)),path:p+x.name});else{const r=x.createReader();for(;;){const l=await new Promise((a,b)=>r.readEntries(a,b));if(!l.length)break;for(const y of l)await and(y,p+x.name+'/')}}};
   for(const x of en)await and(x,'');importa(o)});
-(async()=>{try{if(!window.DecompressionStream)throw Error('Este navegador é antigo. Abra este arquivo no Chrome ou no Edge atualizado.');await abreEmpresas();await carrega();if(!B.length)aba='backups';pinta()}catch(e){anda();$('#main').innerHTML=`<h1>Não foi possível abrir</h1><p>${esc(e.message)}</p>`}})();
+(async()=>{try{if(!window.DecompressionStream)throw Error('Este navegador é antigo. Abra este arquivo no Chrome ou no Edge atualizado.');await abreEmpresas();chave=await pega(reg0,'dados','chave')||'';TIRADOS=new Set(await pega(reg0,'dados','tirados')||[]);await carrega();if(!B.length)aba='backups';pinta();await sincroniza()}catch(e){anda();$('#main').innerHTML=`<h1>Não foi possível abrir</h1><p>${esc(e.message)}</p>`}})();
 </script></body></html>
