@@ -249,7 +249,7 @@ async function importaGrupo(nome,arqs,dest,sha){
     if(/^[0-9a-f-]{24,}$/i.test(nome)&&ds.length){ds.sort();const c=Math.floor(ds.length*.005),ma=d=>d.slice(5,7)+'-'+d.slice(0,4);const base=`Notas ${ma(ds[c])} a ${ma(ds[ds.length-1-c])}`;nm=base;c2=2;while(B.some(b=>b.nome==nm))nm=`${base} (${c2++})`;reg.nome=nm}
     ds.sort();{const c=Math.floor(ds.length*.005);reg.de=ds[c]||'';reg.ate=ds[ds.length-1-c]||'';if(!ds.length){reg.de=reg.pde||'';reg.ate=reg.pate||''}}
     await grava(db,'backups',id,reg);TB.push({id,emp:cn,...reg});if(ficha&&!EMP[cn].nome){EMP[cn]={nome:ficha[1],uf:ficha[2]};await grava(reg0,'backups',cn,EMP[cn])}
-    return{nome:nm,ok:1,emp:cn,msg:`${nomeE(cn)}, `+(reg.notas?`${num(reg.notas)} notas, ${num(reg.ev)} eventos e ${reg.plan.length} planilhas`:reg.plan.map(x=>`${num(x[1])} linhas em ${nomeT(x[0])}`).join(', ')),ruins:reg.ruins.length}
+    return{nome:nm,ok:1,emp:cn,msg:`${nomeE(cn)}, `+(reg.notas?`${num(reg.notas)} notas, ${num(reg.ev)} eventos${reg.plan.length?` e ${reg.plan.length} planilhas`:''}`:Object.entries(reg.plan.reduce((o,x)=>(o[x[0]]=(o[x[0]]||0)+x[1],o),{})).filter(x=>x[1]).map(x=>`${num(x[1])} linhas em ${nomeT(x[0])}`).join(', ')),ruins:reg.ruins.length}
   }catch(e){await apagaB(db,id).catch(()=>{});return{nome,emp:cn,msg:'não foi carregado: '+(e.name=='QuotaExceededError'?'falta espaço em disco para o navegador':e.message)}}}
 let ultimo=null;
 async function limpaVazias(){for(const c of Object.keys(EMP))if(!TB.some(b=>b.emp==c)){dbs.get(c).close();dbs.delete(c);delete EMP[c];indexedDB.deleteDatabase('arquivo-tiny-'+c);await tx(reg0,'backups','readwrite',t=>t.objectStore('backups').delete(c))}
@@ -314,8 +314,9 @@ async function carrega(){
   B.sort((a,b)=>a.de<b.de?-1:a.de>b.de?1:a.em<b.em?-1:1);const ordem=Object.fromEntries(B.map((b,i)=>[b.id,i]));
   const vis=new Set;for(const e of evs){const n=porK.get(e.k),c=e.k+e.tp+e.d+e.txt;if(n&&!vis.has(c)){vis.add(c);n.ev.push(e)}}
   for(const c of ativos)if(!EMP[c].nome){const n=N.find(n=>n.e[0]==c);if(n){EMP[c]={nome:n.e[1],uf:n.e[2]};await grava(reg0,'backups',c,EMP[c])}}
+  const raizes=new Set(ativos.filter(c=>c!='SEMCNPJ').map(c=>c.slice(0,8))); // filiais do mesmo CNPJ raiz também vendem pela mesma conta do Tiny
   const seq={};
-  for(const n of N){n.g=!ativos.includes(n.e[0])?'terceiros':n.tp=='1'?'saida':'entrada';
+  for(const n of N){n.g=!ativos.includes(n.e[0])&&(!raizes.has(n.e[0].slice(0,8))||ativos.includes(n.t[0]))?'terceiros':n.tp=='1'?'saida':'entrada';
     n.sit=n.ev.some(e=>e.ok&&/^11011[12]$/.test(e.tp))||n.st=='101'?'Cancelada':n.st=='100'||n.st=='150'?'Autorizada':/^(110|30\d)$/.test(n.st)?'Denegada':'Sem protocolo';
     if(n.g!='terceiros')((seq[n.e[0]+'|'+n.s]??=[])).push(+n.n)}
   faltas=Object.entries(seq).map(([k,v])=>{v.sort((a,b)=>a-b);const f=[];for(let i=1;i<v.length;i++)if(v[i]-v[i-1]>1)f.push([v[i-1]+1,v[i]-1]);const[c,s]=k.split('|');return{c,s,q:v.length,de:v[0],ate:v.at(-1),f,tot:f.reduce((a,x)=>a+x[1]-x[0]+1,0)}}).sort((a,b)=>b.q-a.q);
@@ -338,8 +339,8 @@ const igN=(a,b)=>{a=norm(a||'').replace(/\s+/g,' ').trim();b=norm(b||'').replace
 const dias=(a,b)=>(Date.parse(b)-Date.parse(a))/864e5;
 function liga(){
   const nu=new Map,cc=new Map,c15=new Map,poe=(m,k,v)=>{const a=m.get(k);a?a.includes(v)||a.push(v):m.set(k,[v])},ids=Object.fromEntries(TB.map(b=>[b.id,b.emp]));
-  for(const n of N){n.pr=[];n.h=null;if(n.g=='terceiros')continue;const e=n.e[0]+'|';poe(nu,e+n.n,n);
-    for(const p of n.ped){const x=cod(p),l=so(x);if(l.length>=8)poe(cc,e+l,n);if(p.length==15&&!n.ped.some(q=>q!=p&&q.length>15&&q.startsWith(p)))poe(c15,e+x,n)}}
+  for(const n of N){n.pr=[];n.h=null;if(n.g=='terceiros')continue;for(const e of new Set(n.b.map(b=>ids[b]+'|'))){poe(nu,e+n.n,n);
+    for(const p of n.ped){const x=cod(p),l=so(x);if(l.length>=8)poe(cc,e+l,n);if(p.length==15&&!n.ped.some(q=>q!=p&&q.length>15&&q.startsWith(p)))poe(c15,e+x,n)}}}
   const casa1=(e,cods,nota,data,cli,val,doc)=>{const m=new Map,mesmo=n=>igN(cli,n.t[1])||!!doc&&doc==n.t[0],v=n=>val!=null&&Math.abs(val*100-n.v)<1.5;
     for(const c of cods){const x=cod(c),l=so(x);if(l.length<8)continue;for(const n of cc.get(e+l)||[])m.set(n,1);if(x.length>15)for(const n of c15.get(e+x.slice(0,15))||[])if(mesmo(n)||v(n)||n.n==nota)m.set(n,1)}
     if(nota)for(const n of nu.get(e+nota)||[]){const d=data?dias(data,n.d):0;if(d>=-5&&d<=90&&!m.has(n))m.set(n,mesmo(n)||v(n)?1:0)}
@@ -356,7 +357,7 @@ function liga(){
       if(!l.length)for(const n of porDoc(e,r.c[p],dig(r.c[d]),nu,N))l.push({n,ok:1});if(l.length)r.nf=l}
     for(const r of P.todos)for(const l of r.nf||[])l.n.pr.push(['pedidos_venda',r,l.ok])}}
 let mapaCurto=null;
-function porDoc(e,ped,doc,nu,N){if(mapaCurto?.N!=N){const m=new Map;for(const n of N)if(n.g!='terceiros')for(const p of n.ped)if(p.length<8){const k=n.e[0]+'|'+p+'|'+n.t[0];m.set(k,[...(m.get(k)||[]),n])}mapaCurto={N,m}}return doc&&mapaCurto.m.get(e+ped+'|'+doc)||[]}
+function porDoc(e,ped,doc,nu,N){if(mapaCurto?.N!=N){const m=new Map;for(const n of N)if(n.g!='terceiros')for(const p of n.ped)if(p.length<8)for(const c of new Set(n.b.map(empB))){const k=c+'|'+p+'|'+n.t[0];m.set(k,[...(m.get(k)||[]),n])}mapaCurto={N,m}}return doc&&mapaCurto.m.get(e+ped+'|'+doc)||[]}
 
 /* ---------- pesquisa ---------- */
 function palha(cs){let o=' ';for(let c of cs){if(!c)continue;c=String(c);if(/^https?:/.test(c))continue;
